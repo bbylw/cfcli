@@ -39,7 +39,19 @@ import Callout from "../../components/Callout.tsx";
 cf dev
 ```
 
-开发服务器会打印本地地址。默认是 `http://localhost:5173/`。`cf` 会把其余参数转交给开发服务器，因此 `cf dev --port 8788` 这类写法可用；开发服务器决定接受哪些参数，其余会被拒绝。要把服务器参数与 `cf` 选项分开，放在 `--` 之后，例如 `cf dev -- --host 0.0.0.0`。
+开发服务器会打印本地地址。默认是 `http://localhost:5173/`。`cf` 会把其余参数转交给选中的开发服务器，框架命令与已安装的 Cloudflare 构建工具都适用。在 Vite 项目中设置端口与地址：
+
+```sh
+cf dev --port 8788 --host 127.0.0.1
+```
+
+要把服务器参数与 `cf` 选项分开，放在 `--` 之后：
+
+```sh
+cf dev -- --port 8788 --host 127.0.0.1
+```
+
+开发服务器接受哪些参数取决于它本身；即使放在 `--` 之后，不支持的参数也会被拒绝。
 
 在开发服务器地址后加上 `/cdn-cgi/local/explorer`，可以打开 Local Explorer，查看本地绑定数据、日志与 trace，并测试 Cron Triggers。
 

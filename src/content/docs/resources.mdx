@@ -40,6 +40,27 @@ cf dns records list --zone example.com
 cf dns records list --zone example.com | jq '.[] | select(.type == "A")'
 ```
 
+### 分页读取结果
+
+`cf dns records list` 一次只返回一页结果。要请求更多页，传 `--page` 与 `--per-page`；使用 cursor 的命令可以在自己的 `--help` 中找到 `--cursor` 等选项。
+
+分页的 `cf` 列表命令把当前页条目以 JSON 打印到标准输出，方便直接管道给 `jq`；同时把 API 的分页元数据以 `result_info:` 行写入标准错误：
+
+```txt
+result_info: {"page":1,"per_page":100,"count":100,"total_count":142,"total_pages":2}
+```
+
+在脚本中跨页读取时，分别捕获标准输出与标准错误（不要把 `2>&1` 合并后交给 JSON 解析器），并且不要加 `--quiet`（`-q`），这样 `cf` 仍会把 `result_info:` 写到标准错误：
+
+```sh
+cf dns records list --zone example.com --page 1 --per-page 50 >page.json 2>meta.err
+result_info=$(sed -n 's/^result_info: //p' meta.err | tail -n 1)
+```
+
+<Callout variant="note" title="安全地计算总页数">
+  并非每个 Cloudflare API 端点都在 `result_info` 中返回 `total_pages`。部分端点（例如 `cf d1 list`）只返回 `total_count` 与 `per_page`，或只有 `count` 或 `cursor`。没有 `total_pages` 时，用 `total_count` 与 `per_page` 计算（例如 `Math.ceil(total_count / per_page)`，或在 `jq` 中写 `(.total_pages // (((.total_count + .per_page - 1) / .per_page) | floor))`），并在某页返回空列表或条目少于 `per_page` 时停止。完整的分页循环见[面向编码智能体](/docs/agents)中的「分页读取列表结果」。
+</Callout>
+
 ## 创建 DNS 记录
 
 ```sh
