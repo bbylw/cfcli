@@ -130,6 +130,8 @@ Error: Migration incomplete. Resolve every cf migrate TODO in `cloudflare.config
 exports: { Counter: exports.durableObject({ storage: "sqlite" }) }
 ```
 
+在预览（Previews）中使用隔离的 Durable Object 时，应改用 [`ctx.exports` 与 `cf` 配置](https://developers.cloudflare.com/workers/previews/resources/#use-cf-configuration)；具名的 `bindings.durableObject()` 绑定指向的是已部署的 Worker。
+
 ## 使用智能体迁移
 
 可以让编码智能体按顺序执行：`cf migrate --dry-run` 预演、`cf migrate` 执行、然后逐项处理 `TODO(@cloudflare)` 注释，并就它无法独立决定的选择向你确认。

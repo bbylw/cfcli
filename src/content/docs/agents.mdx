@@ -90,16 +90,84 @@ curl -H "Accept: text/markdown" \
 
 两种搜索都应保持泛化：不要在查询里放账号 ID、域名、邮箱、token 等可识别信息。
 
+## 发送智能体反馈
+
+用 `cf feedback send` 上报智能体遇到的 Cloudflare 问题。要让智能体在仓库中排查绕行方案与阻塞点，见[智能体反馈](/docs/feedback)。
+
 ## 读取命令输出
 
-结果以 JSON 写入标准输出，而消息（例如选中的 zone）与错误写入标准错误。当标准输出不是终端时，其中只包含结果本身，智能体可以直接解析或用 `jq` 过滤。
+结果以 JSON 写入标准输出；消息（例如选中的 zone）、分页元数据与错误写入标准错误。当标准输出不是终端时，其中只包含结果本身，智能体可以直接解析或用 `jq` 过滤。
 
-- **列表** 打印 JSON 数组，且只返回一页。
+- **列表** 把当前页的条目以 JSON 打印到标准输出（通常是数组，部分端点是包裹条目的对象），每次调用只返回一页。分页参数因命令而异，查看命令自身的 `--help`。
 - **不返回数据的变更** 不向标准输出打印任何内容。
 - **原始内容**（例如 R2 对象或 Workers AI 的图片）原样写入标准输出，重定向到文件即可。
 - **JSON 输出** 始终缩进，无论在不在终端里；颜色只在终端中附加。
 
 失败的命令以非零状态退出，并把错误写到标准错误。
+
+### 分页读取列表结果
+
+为了让标准输出保持干净的 JSON、方便 `jq` 与脚本处理，分页的 `cf` 列表命令把当前页条目写到标准输出，把 API 的分页元数据以 `result_info:` 开头的一行写到标准错误：
+
+```txt
+result_info: {"page":1,"per_page":20,"count":20,"total_count":45,"total_pages":3}
+```
+
+读取分页元数据时不要加 `--quiet`（`-q`），它会抑制 `result_info:` 行。把输出交给 `jq` 或 JSON 解析器时，也不要用 `2>&1` 合并标准错误，而应分别捕获标准输出与标准错误，否则 `result_info:` 行与其他消息会破坏 JSON 解析。
+
+并非所有 Cloudflare API 端点都返回相同字段的 `result_info`。部分端点带 `total_pages`，另一些（例如 `cf d1 list`）只有 `total_count` 与 `per_page`，或只有 `count` 或 `cursor`，没有 `total_pages`；还有的完全不返回 `result_info`。在脚本中判断何时停止时要保守：
+
+- `result_info` 中有 `total_pages` 时直接使用。
+- 没有 `total_pages`、但有 `total_count` 与 `per_page` 时，用向上取整计算页数（`Math.ceil(total_count / per_page)`），或在 `jq` 中写 `(.total_pages // (((.total_count + .per_page - 1) / .per_page) | floor))`。
+- 某页返回空列表（`[]`）、空输出，或条目数少于每页大小（`result_info.per_page`，或请求时传入的 `--per-page`）时停止。
+- 使用 cursor 的命令，下次调用时传入 `result_info` 中的 `cursor`，`cursor` 缺失或为空时停止。
+
+下面的例子分别捕获标准输出与标准错误，并在不假设存在 `total_pages` 的前提下分页读取 `cf d1 list`：
+
+```sh
+page=1
+per_page=50
+
+while :; do
+  items_file=$(mktemp)
+  err_file=$(mktemp)
+
+  if ! cf d1 list --page "$page" --per-page "$per_page" >"$items_file" 2>"$err_file"; then
+    cat "$err_file" >&2
+    rm -f "$items_file" "$err_file"
+    exit 1
+  fi
+
+  # 处理标准输出中的当前页条目
+  jq -r '.[].name' "$items_file"
+
+  count=$(jq 'length' "$items_file")
+  count=${count:-0}
+  result_info=$(sed -n 's/^result_info: //p' "$err_file" | tail -n 1)
+  rm -f "$items_file" "$err_file"
+
+  # 有 total_pages 时使用它，否则用 total_count 与 per_page 推算
+  total_pages=$(printf '%s' "$result_info" | jq -r '
+    .total_pages // (
+      if (.total_count != null and (.per_page // 0) > 0)
+      then (((.total_count + .per_page - 1) / .per_page) | floor)
+      else empty
+      end
+    )
+  ')
+  page_size=$(printf '%s' "$result_info" | jq -r '.per_page // empty')
+  page_size=${page_size:-$per_page}
+
+  if [ -n "$total_pages" ] && [ "$page" -ge "$total_pages" ]; then
+    break
+  fi
+  if [ "$count" -eq 0 ] || [ "$count" -lt "$page_size" ]; then
+    break
+  fi
+
+  page=$((page + 1))
+done
+```
 
 ## 安全地运行命令
 

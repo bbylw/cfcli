@@ -1,0 +1,87 @@
+---
+title: "cf 1.0 候选发布持续推进：rc.2 到 rc.7 的变化"
+description: 汇总 cf 1.0 候选发布在 rc.2 至 rc.7 之间的变化：cf update、cf feedback、可安装的补全脚本、账户一致性校验，以及命令面的破坏性重命名。
+publishedAt: 2026-11-30
+author: 本站编辑部
+role: 社区整理
+minutes: 6
+---
+
+`cf` 1.0 的首个候选版本发布后，上游在两周内连续发布了 rc.2 到 rc.7。配置格式、Build Output 以及开发、构建、部署命令都没有再变，这一轮更新集中在少跑一趟的工具命令、更严格的部署一致性校验，以及随 Cloudflare API 持续变化的命令面。
+
+## 更新 cf 自身
+
+`cf update` 用安装 cf 时的包管理器更新当前安装：
+
+```sh
+cf update
+cf update 1.0.0-rc.7
+cf update --dry-run
+```
+
+它可以更新项目依赖或全局安装，接受发布标签或确切版本，`--dry-run` 只展示将运行的包管理器命令。通过 `vp add -g cf` 用 Vite+ 安装的 cf 也能识别。
+
+## 从 CLI 与 MCP 发送反馈
+
+`cf feedback` 把问题直接送到 Cloudflare：
+
+```sh
+cf feedback send \
+  --schema-version 1 \
+  --submission-id "$(node -p 'crypto.randomUUID()')" \
+  --type friction \
+  --impact worked_around \
+  --message "部署输出没有指明选中的环境，我只好去控制台确认。"
+```
+
+- `cf feedback send` 接受 `--type`、`--impact`、`--message` 等字段，也可以用 `--body @feedback.json` 发送整份 JSON 报告，`--dry-run` 只预览请求。
+- `cf feedback diagnose` 返回一份整项目审查提示词，供智能体检查仓库里为 Cloudflare 功能付出的绕行与重试。
+- 连接 Cloudflare API MCP server 的智能体可以用 `submit_feedback` 工具提交同一份报告。
+
+细节见本站的[智能体反馈](/docs/feedback)页面。
+
+## 补全脚本改为安装到文件
+
+`cf complete zsh` 每次都要先启动 cf，约 250ms；现在可以把它写到 cf 的配置目录，让 shell 启动时直接加载：
+
+```sh
+cf complete zsh --install
+```
+
+命令会打印一行可以放进 `~/.zshrc` 的代码。bash、zsh 与 PowerShell 的 rc 行会先检查文件是否存在，fish 则写入自动加载的补全目录。升级 cf 之后，按 TAB 时会顺带刷新已安装的脚本。不加 `--install` 时，`cf complete` 本身也不再加载命令目录，`eval "$(cf complete zsh)"` 的开销约为原来的三分之一。
+
+## 部署更严格，也更省事
+
+- `cf previews deploy` 新增 `--secrets-file`，可以用与 `cf deploy` 相同的 JSON 或 `.env` 格式随预览上传密钥。
+- `cf workers delete` 会检查 Worker 名下的 Container 应用，交互式地询问是否一并删除；`--delete-containers --force` 可以无人值守地完成，`--force` 单独使用仍然只是跳过确认。
+- 省略 `--mode` 时，部署类命令会读取 Build Output 记录的模式对应的 `.env.<MODE>` 与 `.env.<MODE>.local`，避免用 `.env` 里的账号或 token 去部署 staging 构建。
+- `CLOUDFLARE_ACCOUNT_ID` 与 Build Output 记录的账号不一致时，部署、上传版本与应用触发器会在任何 API 请求（包括 `--dry-run`）之前失败，并指出这个值来自哪个文件。
+- Wrangler 配置文件存在、但迁移被拒绝、无法询问或需要显式路径时，`cf deploy`、`cf build` 与 `cf dev` 不再回退到框架配置，而是停下来提示先运行 `cf migrate`。CI 中检测到旧式 Pages Functions 时也会给出迁移说明，而不是笼统的「找不到开发服务器」。
+
+## 更多编码智能体被识别
+
+`cf` 现在能识别 Google Antigravity、GitHub Copilot CLI、Kiro、Junie、Goose 与 Cline，并从各自的会话标记中记录会话 ID。任何 `AI_AGENT` 值都会被视为智能体运行；遇到不认识的名称时记为 `unknown`，同时保留它给出的名字。
+
+## 命令面：随 API schema 前进
+
+这一轮更新把生成命令的源头切到 `cloudflare/api-schemas` 的 `openapi.json`，并跟随了十几次 schema 修订。少数命令被重命名，且没有兼容别名：
+
+- `cf hyperdrive update` → `cf hyperdrive edit`
+- `cf dns records batch` → `cf dns records bulk-apply`
+- `cf vectorize insert`、`upsert`、`query` → `cf vectorize vectors insert`、`upsert`、`query`；`get-by-ids`、`delete-by-ids`、`list-vectors` → `bulk-get`、`bulk-delete`、`list`，索引改用 `--index-name` 传入
+- `cf dns settings account views` → `cf dns views`
+- `cf zero-trust risk-scoring` 下的 `get`、`reset`、`behaviours get`、`behaviours update` 与 `summary get` 命令被移除
+- `cf organizations members batch create` → `cf organizations members bulk-create --organization-id`
+- `cf o11y telemetry live-tail` 与 `heartbeat` 被移除，改用 `cf observability tail`
+
+资源方面新增了 `cf d1 insights recommendations` 与 `cf d1 insights settings get` / `update`；`cf d1 list --fields` 可以选择返回字段，包括可选的 `recommendation_count`；Cloudforce One 的 Threat Signals 支持用多个 `--feed-id` 过滤。
+
+## 文档同步
+
+官方文档站点补上了 [Agent feedback](https://developers.cloudflare.com/cf/agent-feedback/) 页面，本站对应的[智能体反馈](/docs/feedback)页已同步。分页的列表命令现在把 `result_info:` 开头的分页元数据写到标准错误，标准输出保持为可直接交给 `jq` 的 JSON，[面向编码智能体](/docs/agents)与[用命令行管理资源](/docs/resources)两页已补充说明。预览中使用隔离 Durable Object 的方式（`ctx.exports` 配合 cf 配置）也补进了[从 Wrangler 迁移](/docs/migrate)。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [Cloudflare CLI 文档](https://developers.cloudflare.com/cf/)
+- [Agent feedback](https://developers.cloudflare.com/cf/agent-feedback/)

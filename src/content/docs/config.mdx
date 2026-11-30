@@ -121,6 +121,8 @@ export default defineConfig({
 
 保留仍在使用的类；删除、重命名或迁移类时，按官方说明加入临时 tombstone。`cf migrate` 会把 Wrangler 的 Durable Object migrations 列为必须人工处理的条目。
 
+在预览（Previews）中使用隔离的 Durable Object 时，应改用 [`ctx.exports` 与 `cf` 配置](https://developers.cloudflare.com/workers/previews/resources/#use-cf-configuration)；具名的 `bindings.durableObject()` 绑定指向的是已部署的 Worker。
+
 ## 与配置浏览器配合
 
 `cf` 提供了配置浏览器，用来查看生成出的字段、builder 方法与嵌套选项。当你不确定某个字段的类型或取值时，它比翻源码更快。

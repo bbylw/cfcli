@@ -1,0 +1,69 @@
+---
+title: 智能体反馈
+description: 让编码智能体审查 Cloudflare 项目，并通过 cf 或 Cloudflare API MCP server 提交反馈。
+group: 智能体
+order: 12
+tag: 指南
+---
+
+把 bug、功能建议，以及你或你的编码智能体卡住的地方发送给 Cloudflare。单个问题写一段简短说明就够了；范围更大的报告，可以让智能体审查已有项目中的绕行方案与阻塞点。
+
+## 审查已有项目
+
+通过 `cf feedback diagnose` 获取项目审查提示词。也可以把编码智能体打开在项目根目录，直接粘贴下面这段提示词：
+
+```txt
+审查这个仓库如何使用 Cloudflare，并起草发给 Cloudflare 的反馈。
+审查保持只读：不要编辑文件、读取凭据文件、安装依赖、运行项目脚本或部署任何内容。
+
+检查相关配置、依赖清单、测试、CI 工作流与文档。寻找为了让 Cloudflare 产品或工具
+正常工作而不得不采用的绕行方案、反复重试或手工步骤。在断定某项功能缺失之前，
+先核对当前的 Cloudflare 文档。
+
+先给出最有价值的发现。对每一条，注明产品或工具及其版本（如已知）。说明任务、
+你的预期、实际发生了什么、绕行方案、影响，以及什么会有所帮助。区分观察与推断。
+跳过仅属于这个项目自身代码的问题。
+
+把涉及私有源码的引用留在单独的本地摘要里。报告中去掉密钥、个人数据、账号与 zone ID、
+私有主机名、专有代码，以及完整的日志或对话。
+
+把你准备发送的报告原文给我看，并等待我明确同意。同意后，用 cf feedback send 或
+Cloudflare API MCP 的 submit_feedback 工具提交一次。告诉我 Cloudflare 是否接受，
+并在可用时给出 submission ID。如果没有具体发现，就不要发送任何内容。
+```
+
+## 用 cf 发送
+
+发送前先用 `cf auth login` 登录，或设置 `CLOUDFLARE_API_TOKEN`。每份报告都要生成一个新的 UUID。
+
+```sh
+cf feedback send \
+  --schema-version 1 \
+  --submission-id "$(node -p 'crypto.randomUUID()')" \
+  --type friction \
+  --impact worked_around \
+  --message "部署输出没有指明选中的环境，我只好去控制台确认。"
+```
+
+要从文件发送 JSON 报告，运行 `cf feedback send --body @feedback.json`。下面的报告描述一个 CLI 搜索问题；发送前把示例 `submission_id` 换成新的 UUID。
+
+```json title="feedback.json"
+{
+  "schema_version": 1,
+  "submission_id": "ed5704f8-c107-4ff6-8d34-cc0447af6a39",
+  "type": "friction",
+  "impact": "worked_around",
+  "message": "CLI 搜索建议的是创建部署，而不是列出部署。我最后在文档里找到了列出的命令。",
+  "task": "找到列出 Worker 部署的命令",
+  "expected": "搜索结果里出现列出 Worker 部署的命令",
+  "actual": "第一条结果是创建部署的命令"
+}
+```
+
+加 `--dry-run` 可以预览请求而不发送反馈。运行 `cf feedback send --help` 查看完整字段列表。Cloudflare 接受报告后会返回带 `submission_id` 的回执。
+
+## 用 Cloudflare API MCP server 发送
+
+如果智能体连接了 [Cloudflare API MCP server](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/#cloudflare-api-mcp-server)，它可以用 `submit_feedback` 发送已获批准的报告。该工具需要 `message`、`type` 与 `impact`，也接受产品、任务、预期与实际结果等可选细节。`message` 最多 4,000 个字符。
+
+工具会返回 `submission_id`。同一份报告只通过 CLI 或 MCP 工具之一发送，不要两边都发。
