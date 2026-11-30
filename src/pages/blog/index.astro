@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { ArrowRightIcon, ClockIcon } from "@phosphor-icons/react";
+import { ClockIcon } from "@phosphor-icons/react";
 import { formatDate } from "../../utils/date";
 
 const posts = (await getCollection("blog")).sort(
@@ -54,14 +54,8 @@ const posts = (await getCollection("blog")).sort(
                   <p class="mt-2 max-w-[62ch] text-[14.5px] leading-relaxed text-fog-500">
                     {post.data.description}
                   </p>
-                  <span class="mt-4 inline-flex items-center gap-1.5 text-[13.5px] text-ember-400">
+                  <span class="mt-4 inline-block text-[13.5px] text-ember-400">
                     阅读全文
-                    <ArrowRightIcon
-                      size={13}
-                      weight="bold"
-                      aria-hidden
-                      className="transition-transform duration-200 group-hover:translate-x-0.5"
-                    />
                   </span>
                 </div>
 

@@ -1,5 +1,5 @@
 ---
-import { GithubLogoIcon, ArrowUpRightIcon, ListIcon, XIcon } from "@phosphor-icons/react";
+import { GithubLogoIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 import Logo from "./Logo.astro";
 
 // 去掉结尾斜杠，与链接写法保持一致（构建产物是 /docs/commands/）
@@ -58,10 +58,7 @@ const isActive = (href: string) =>
       >
         <GithubLogoIcon size={20} weight="bold" aria-hidden />
       </a>
-      <a href="/docs/install" class="btn btn-primary">
-        安装 cf
-        <ArrowUpRightIcon size={15} weight="bold" aria-hidden />
-      </a>
+      <a href="/docs/install" class="btn btn-primary">安装 cf</a>
     </div>
 
     <button
