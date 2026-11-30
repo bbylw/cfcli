@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { ArrowRightIcon } from "@phosphor-icons/react";
 
 const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
 
@@ -51,14 +50,8 @@ const featured = docs.filter((entry) => entry.data.featured);
               <span class="mt-2 text-[13px] leading-relaxed text-fog-500">
                 {entry.data.description}
               </span>
-              <span class="mt-auto flex items-center gap-1 pt-4 text-[13px] text-ember-400">
+              <span class="mt-auto pt-4 text-[13px] text-ember-400">
                 开始阅读
-                <ArrowRightIcon
-                  size={13}
-                  weight="bold"
-                  aria-hidden
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
               </span>
             </a>
           ))
@@ -83,7 +76,7 @@ const featured = docs.filter((entry) => entry.data.featured);
               <li>
                 <a
                   href={`/docs/${entry.id}`}
-                  class="group grid items-baseline gap-x-6 gap-y-1 border-b border-line py-3.5 transition-colors duration-200 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto]"
+                  class="group grid items-baseline gap-x-6 gap-y-1 border-b border-line py-3.5 transition-colors duration-200 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]"
                 >
                   <span class="min-w-0 text-[14.5px] text-fog-100 transition-colors group-hover:text-ember-400">
                     {entry.data.title}
@@ -91,12 +84,6 @@ const featured = docs.filter((entry) => entry.data.featured);
                   <span class="hidden text-[13px] leading-relaxed text-fog-600 sm:block">
                     {entry.data.description}
                   </span>
-                  <ArrowRightIcon
-                    size={14}
-                    weight="bold"
-                    aria-hidden
-                    className="hidden shrink-0 text-fog-600 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-ember-400 sm:block"
-                  />
                 </a>
               </li>
             ))}

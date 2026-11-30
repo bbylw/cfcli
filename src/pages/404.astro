@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { ArrowRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 const shortcuts = [
   { href: "/docs/install", title: "安装与登录", hint: "全局安装并登录账号" },
@@ -35,7 +35,6 @@ const shortcuts = [
         </a>
         <a href="/" class="btn btn-ghost">
           返回首页
-          <ArrowRightIcon size={16} weight="bold" aria-hidden />
         </a>
       </div>
 
@@ -52,12 +51,6 @@ const shortcuts = [
                 </span>
                 <span class="mt-0.5 block text-[12.5px] text-fog-600">{item.hint}</span>
               </span>
-              <ArrowRightIcon
-                size={14}
-                weight="bold"
-                aria-hidden
-                className="shrink-0 self-center text-fog-600 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-ember-400"
-              />
             </a>
           </li>
         ))}

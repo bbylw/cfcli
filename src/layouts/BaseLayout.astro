@@ -2,7 +2,6 @@
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 
@@ -107,10 +106,9 @@ const socialImage = new URL(image, origin);
         </p>
         <a
           href="/blog/cf-launch"
-          class="inline-flex items-center gap-1 text-[13px] font-medium text-ember-400 transition-colors hover:text-ember-500"
+          class="inline-block text-[13px] font-medium text-ember-400 transition-colors hover:text-ember-500"
         >
           阅读发布公告
-          <ArrowRightIcon size={13} weight="bold" aria-hidden />
         </a>
       </div>
     </div>

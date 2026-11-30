@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { ArrowLeftIcon, ClockIcon } from "@phosphor-icons/react";
+import { ClockIcon } from "@phosphor-icons/react";
 import { formatDate } from "../../utils/date";
 
 export async function getStaticPaths() {
@@ -27,9 +27,8 @@ const { Content } = await render(entry);
     <div class="reading-progress" aria-hidden="true"></div>
     <a
       href="/blog"
-      class="inline-flex items-center gap-1.5 font-mono text-[12px] text-fog-600 transition-colors hover:text-fog-300"
+      class="inline-block font-mono text-[12px] text-fog-600 transition-colors hover:text-fog-300"
     >
-      <ArrowLeftIcon size={13} weight="bold" aria-hidden />
       博客
     </a>
 

@@ -1,5 +1,5 @@
 ---
-import { GithubLogoIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
+import { GithubLogoIcon } from "@phosphor-icons/react";
 import Logo from "./Logo.astro";
 
 const year = new Date().getFullYear();
@@ -76,10 +76,9 @@ const columns = [
                 <li>
                   <a
                     href={link.href}
-                    class="inline-flex items-center gap-1 text-sm text-fog-500 transition-colors duration-200 hover:text-fog-100"
+                    class="text-sm text-fog-500 transition-colors duration-200 hover:text-fog-100"
                   >
                     {link.label}
-                    {link.external && <ArrowUpRightIcon size={12} weight="bold" aria-hidden />}
                   </a>
                 </li>
               ))}
