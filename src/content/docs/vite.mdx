@@ -144,6 +144,10 @@ Build Output 会记录构建时使用的模式。部署已有构建时必须传�
 
 在终端中，`cf` 会展示计划中的改动并在应用前询问。没有终端时（例如 CI），它会直接应用改动并安装依赖。给 `--prebuilt` 可以跳过自动配置。
 
+<Callout variant="warn" title="不支持 OpenNext 构建">
+  `cf` 不接受 OpenNext 的构建路径：OpenNext 产出的 Worker 不是 Build Output v1，`cf` 会在运行项目设置、改动任何文件之前就拒绝它。要在 `cf` 中构建 Next.js 项目，请按 [vinext 迁移指南](https://vinext.dev/docs/getting-started/migrating-from-opennext)切换；使用有效预构建产物的部署仍然可用，静态导出的目录也可以直接传给 `cf deploy out`。
+</Callout>
+
 ## 预构建部署
 
 `--prebuilt` 直接部署已有的 `.cloudflare/output/v1/`，不再构建。可以让一个 CI 任务负责构建，另一个任务恢复该目录后部署。

@@ -47,11 +47,11 @@ cf --version
 
 ```sh
 cf self-update
-cf self-update 1.0.0-rc.8
+cf self-update 1.0.0-rc.9
 cf self-update --dry-run
 ```
 
-旧的 `cf update` 仍作为隐藏别名可用。项目把 `cf` 固定为依赖时，在该项目内运行会更新项目依赖；要更新全局副本，请在未固定 `cf` 的目录中运行。
+旧的 `cf update` 仍作为隐藏别名可用，运行时它会先提示 `cf self-update` 才是正式命令（加 `--quiet` 可隐藏提示）；`cf self-upgrade` 也是别名。项目把 `cf` 固定为依赖时，在该项目内运行会更新项目依赖；要更新全局副本，请在未固定 `cf` 的目录中运行。
 
 项目也可以把 `cf` 装为开发依赖。此时在该项目内，全局的 `cf` 命令会转去运行项目里安装的版本，于是协作伙伴、编码智能体与 CI 用的都是同一个发行版。用 `cf init` 创建的项目已经自带它。
 

@@ -91,7 +91,7 @@ cf workers list
 | 命令 | 作用 |
 | --- | --- |
 | `cf complete <shell>` | 输出 shell 补全脚本，支持 `bash`、`fish`、`powershell`；加 `--install` 写入 cf 配置目录，供 shell 启动时直接加载 |
-| `cf self-update [target]` | 用当前包管理器更新 cf 安装，接受发布标签或确切版本，`--dry-run` 只展示将运行的命令；`cf update` 与 `cf self-upgrade` 是隐藏别名 |
+| `cf self-update [target]` | 用当前包管理器更新 cf 安装，接受发布标签或确切版本，`--dry-run` 只展示将运行的命令；`cf update` 与 `cf self-upgrade` 是隐藏别名，`cf update` 会提示改用新名字（`--quiet` 可隐藏） |
 | `cf feedback send` | 向 Cloudflare 上报问题，接受类型、影响与说明等字段，可用 `--body @feedback.json` 发送整份报告 |
 | `cf feedback diagnose` | 返回整项目审查提示词，供智能体检查仓库中为 Cloudflare 功能付出的绕行与重试 |
 | `cf observability tail` | 实时流式查看可观测性事件，可加 `--worker`、`--zone`、`--all` 与 `--filters` |

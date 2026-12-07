@@ -1,0 +1,44 @@
+---
+title: "cf 1.0 rc.9：OpenNext 构建不再受支持，self-update 正式定名"
+description: 汇总 cf 1.0.0-rc.9 的变化：OpenNext 构建会在项目设置前被拒绝、cf update 正式更名为 cf self-update、迁移报错带文件名与行列号，以及新项目测试改用 cloudflare:workers 的 exports。
+publishedAt: 2026-12-07
+author: 本站编辑部
+role: 社区整理
+minutes: 3
+---
+
+rc.8 发布几小时后，上游又发布了 `cf@1.0.0-rc.9`。这次只有一个破坏性变化：`cf` 明确拒绝不支持的 OpenNext 构建路径。其余是更名收尾、迁移报错改进与新项目模板的测试写法。
+
+## OpenNext 构建在项目设置前被拒绝
+
+**破坏性变化。** `cf` 不接受 OpenNext 的构建路径：OpenNext 产出的 Worker 不是 Build Output v1。现在它会在运行项目设置、改动任何项目文件之前就拒绝这类项目，而不是先配置再在构建阶段失败。
+
+要在 `cf` 中构建 Next.js 项目，请按 [vinext 迁移指南](https://vinext.dev/docs/getting-started/migrating-from-opennext)切换。以下两种方式仍然可用：
+
+- 使用有效预构建产物的部署：`cf deploy --prebuilt` 只校验交给它的产物，不运行项目探测或设置。
+- 静态 Next.js 导出：把构建好的目录直接传给 `cf deploy`，例如 `cf deploy out`。
+
+## `cf update` 正式更名为 `cf self-update`
+
+rc.8 的更新日志没有收录这次更名，rc.9 正式记录了它：更新当前 cf 安装的正式命令是 `cf self-update`，`cf self-upgrade` 与 `cf update` 保持为隐藏别名。
+
+`cf update` 运行时会先打印一行提示，指出正式命令是 `cf self-update`；加 `--quiet` 可以隐藏。帮助与补全里只显示新名字。
+
+## 迁移报错能定位到行列
+
+Wrangler 配置文件解析失败时，迁移报错现在包含文件名、行与列，可以直接跳到语法问题所在的位置。
+
+## 新项目的测试改用 `cloudflare:workers`
+
+`cf init` 生成的 Hello World Worker 测试改用 `cloudflare:workers` 的 `exports.default.fetch()`，不再使用 `cloudflare:test` 中已弃用的 `SELF` API。
+
+## 命令面：四次 schema 修订
+
+这一轮跟随了 `cloudflare/api-schemas` 的四次修订。更新日志没有列出破坏性重命名，生成命令仍以 `cf --help` 的实际输出为准。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [vinext：从 OpenNext 迁移](https://vinext.dev/docs/getting-started/migrating-from-opennext)
+- [安装与登录](/docs/install)
+- [命令参考](/docs/commands)
