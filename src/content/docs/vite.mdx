@@ -99,7 +99,7 @@ cf deploy
 | `--worker <NAME>` | 从 Build Output 中选择一个 Worker，而不是默认 Worker |
 | `--prebuilt` | 不重新构建，直接部署已有的 Build Output |
 | `--no-provision` | 绑定缺少资源标识符时失败，而不是自动创建资源 |
-| `--force` | 在 CI 中即使远端 Worker 与本地 Build Output 有冲突也继续上传 |
+| `--force` | 在 CI 中即使远端 Worker 与本地 Build Output 有冲突也继续上传，并跳过替换生效中流量拆分前的确认 |
 
 ```sh
 cf deploy --dry-run
@@ -119,6 +119,8 @@ cf deploy ./dist
 ```
 
 `cf` 会跳过构建，把文件作为 assets-only Worker 部署。项目有 `cloudflare.config.ts` 时使用其中的 Worker 设置，例如名称；否则用 `package.json` 的 `name` 或项目目录名。`cf previews deploy` 与 `cf workers versions create` 也接受同样形式的目录。
+
+目录里没有 `.assetsignore` 时，`cf` 会套用与脚手架项目相同的默认忽略规则，跳过 `/functions`、`/_worker.js`、`/_routes.json`、`package.json`、`tsconfig.json` 等项目文件，并打印规则与被跳过的路径数量。要保留这些同名文件，请在目录中放一个自己的 `.assetsignore`（空文件也可以）覆盖默认规则；`DEBUG=1` 会逐条列出被跳过的路径。
 
 这种形式只适用于没有服务端代码的项目。配置了 Worker 入口点或 Containers 时会失败；此时不带目录运行，让 `cf` 构建项目。目录不能与 `--prebuilt` 或 `--worker` 同时使用。
 

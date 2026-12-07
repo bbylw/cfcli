@@ -1,0 +1,74 @@
+---
+title: "cf 1.0 rc.8：self-update、更完整的迁移流程与部署确认"
+description: 汇总 cf 1.0.0-rc.8 的变化：cf update 更名为 cf self-update、迁移会运行项目设置、cf init workers 移除、部署替换流量拆分前需要确认，以及随 API schema 前进的命令重命名。
+publishedAt: 2026-12-07
+author: 本站编辑部
+role: 社区整理
+minutes: 5
+---
+
+距离 rc.7 一周后，上游发布了 `cf@1.0.0-rc.8`。这一轮没有改动 `cloudflare.config.ts` 与 Build Output 的结构，重点是把迁移流程补完整、给会替换线上流量的部署加一道确认，以及继续跟随 Cloudflare API schema 调整命令面。
+
+## `cf update` 更名为 `cf self-update`
+
+更新 cf 自身的命令现在叫 `cf self-update`，行为不变：用安装 cf 时的包管理器更新当前安装，接受发布标签或确切版本：
+
+```sh
+cf self-update
+cf self-update 1.0.0-rc.8
+cf self-update --dry-run
+```
+
+`cf update` 与 `cf self-upgrade` 保留为隐藏别名，现有脚本无需改动，但帮助与补全里只会显示新名字。
+
+## 迁移：先设置项目，再迁移构建
+
+`cf migrate` 不再只转换配置文件。它会先识别项目、把 Worker 设置写入 `cloudflare.config.ts`，然后运行项目设置，最后按设置选定的打包器迁移构建设置。`cf dev`、`cf build` 与 `cf deploy` 提供的迁移也走同一条流程。
+
+- Wrangler 配置改用 `--wrangler-config <文件>` 传入，不再是位置参数；不传时仍使用当前目录中的那一份。
+- `--bundler` 与 `--no-install` 被移除。迁移总是安装项目需要的内容，并使用项目设置要求的打包器，或探测到的那个。
+- 项目设置会为已有项目补齐缺失的 `package.json`、`tsconfig.json` 与必要的工具，同时保留已有脚本与编译选项。
+- `cf init` 在已有 Wrangler 配置的项目里，会先询问是否把配置迁移到 `cloudflare.config.ts`，让项目保留绑定与设置；没有终端或存在多份 Wrangler 配置时，它停下并指出该运行哪条 `cf migrate` 命令。
+
+`cf init workers` 子命令被移除：`cf init workers` 现在只会创建一个名为 `workers` 的目录。因为它与 `cf init` 做的事完全相同，却占用了 `[directory]` 位置参数的名字。请改用 `cf init [directory]`。
+
+## 部署替换流量拆分前需要确认
+
+当 `cf deploy` 会用一个 100% 新版本替换正在生效的 Worker 流量拆分时，现在会先询问。在终端里确认，或传 `--force` 跳过询问；拒绝会保留现有拆分并以非零状态退出。预演仍然完全离线，只说明真实部署会怎样改变流量。
+
+直接部署已构建的静态目录也更克制：目录里没有 `.assetsignore` 时，会套用与脚手架项目相同的默认忽略规则，跳过 `/functions`、`/_worker.js`、`/_routes.json`、`package.json`、`tsconfig.json` 等项目文件，并打印规则与被跳过的路径数量。要保留这些同名文件，放一个自己的 `.assetsignore`（空文件也可以）即可；`DEBUG=1` 会列出每个被跳过的路径。
+
+## 新增 `cf durable-objects export`
+
+`cf durable-objects export` 把一个 SQLite 后端的 Durable Object 数据库下载为单个 SQLite 文件，且不会唤醒该对象。对象按代码里的方式命名：Worker、类与名称；用 `newUniqueId()` 创建的对象则传 `--id`。`--jurisdiction` 接受 `eu`、`fedramp`、`us` 与 `none`。
+
+## 预演与报错更一致
+
+- `--local --dry-run` 不再忽略 `--local`：预演会显示本地 explorer 路径与状态目录，而不是远程 API 地址；本地运行时没有对应路由时，会像真实运行一样报「no local equivalent」。
+- 无效的 `cloudflare.config.ts` 现在以与 Vite 插件、Vitest 插件和 Wrangler 相同的格式报告：在 `Invalid cloudflare.config.ts:` 标题下，每条问题先显示 `✖` 消息，再显示 `→ at` 路径。
+- 生成命令的 `--body` 帮助会明确它接受原始 JSON。
+- 没有安装 dev server 时，`cf dev`、`cf build` 与 `cf deploy` 不再建议并不存在的 `cloudflare-py-dev-server` 与 `cloudflare-rs-dev-server`，也不再检查 `pyproject.toml` 或 `Cargo.toml`。
+
+## 命令面：随 API schema 前进
+
+这一轮跟随了十几次 schema 修订。以下重命名没有兼容别名，需要更新脚本：
+
+- `cf queues consumers update` → `cf queues consumers replace`
+- `cf r2 buckets` 下的 `cors update` → `cors replace`、`domains custom update` → `domains custom edit`、`domains managed update` → `domains managed replace`、`event-notifications update` → `event-notifications create`、`lifecycle update` → `lifecycle replace`、`local-uploads update` → `local-uploads replace`、`locks update` → `locks replace`
+- `cf builds deploy-hooks update` → `cf builds deploy-hooks replace`，`cf builds previews update` → `cf builds previews edit`
+- `cf stream webhooks update` → `cf stream webhooks replace`
+- `cf firewall payload-logging update` → `cf firewall payload-logging replace`
+- `cf intel attack-surface-report issue-types get` → `issue-types list`
+- `cf tunnels hostnames` 的 `create`、`delete`、`edit`、`get`、`list` 改为按 tunnel 类型使用 `cf mesh nodes hostnames` 或 `cf zero-trust devices hostnames`
+- `cf magic-transit ipsec-tunnels psk-generate` → `psk generate`，`psk-set` → `psk bulk-set`；`cf magic-transit routes empty` → `routes bulk-delete`
+- `cf pay-per-crawl zones` 与 `cf pay-per-use` 下的 `get-can-be-enabled`、`set-can-be-enabled` 等改为 `eligibility get`、`bulk-get`、`bulk-edit`，配置命令改为 `configuration get` / `edit`，`agreements` 改为 `deals`
+- `cf cloudforce-one` 下多处 `update` 改为 `edit`，`priority-intelligence matches update` → `matches triage`，`events bulk-update` → `events bulk-edit`
+
+`cf bot-management update` 的 `--site-insights-sharing-enabled` 参数被移除；`cf brand-protection urls` 的 `get` 与 `submit` 被移除，没有直接的 CLI 替代。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [Cloudflare CLI 文档](https://developers.cloudflare.com/cf/)
+- [从 Wrangler 迁移](/docs/migrate)
+- [命令参考](/docs/commands)

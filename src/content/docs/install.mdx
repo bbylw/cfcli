@@ -43,11 +43,15 @@ bun add --global cf
 cf --version
 ```
 
-之后要更新到最新发行版：
+之后用 `cf self-update` 更新当前安装。它用安装 `cf` 时的包管理器更新到 `latest`，也可以指定标签或确切版本；`--dry-run` 只展示将运行的命令：
 
 ```sh
-npm install --global cf@latest
+cf self-update
+cf self-update 1.0.0-rc.8
+cf self-update --dry-run
 ```
+
+旧的 `cf update` 仍作为隐藏别名可用。项目把 `cf` 固定为依赖时，在该项目内运行会更新项目依赖；要更新全局副本，请在未固定 `cf` 的目录中运行。
 
 项目也可以把 `cf` 装为开发依赖。此时在该项目内，全局的 `cf` 命令会转去运行项目里安装的版本，于是协作伙伴、编码智能体与 CI 用的都是同一个发行版。用 `cf init` 创建的项目已经自带它。
 

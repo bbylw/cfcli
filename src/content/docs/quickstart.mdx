@@ -145,7 +145,7 @@ echo ".cloudflare/" >> .gitignore
 ```
 
 <Callout variant="warn" title="Wrangler 项目请先迁移">
-  自动配置不会读取 Wrangler 配置文件。在只有 `wrangler.jsonc`、`wrangler.json` 或 `wrangler.toml` 而没有 `cloudflare.config.ts` 的项目里，不要运行 `cf init .`、`cf dev`、`cf build` 或 `cf deploy`。请先用 `cf migrate` 完成迁移。
+  自动配置不会读取 Wrangler 配置文件。在只有 `wrangler.jsonc`、`wrangler.json` 或 `wrangler.toml` 而没有 `cloudflare.config.ts` 的项目里，`cf init .` 会先询问是否把 Wrangler 配置迁移到 `cloudflare.config.ts`，以保留原有绑定与设置；没有终端或存在多份 Wrangler 配置时，它会停下并提示该运行哪条 `cf migrate` 命令。`cf dev`、`cf build` 与 `cf deploy` 遇到这样的项目也会提供迁移，而不是继续使用默认配置。
 </Callout>
 
 ## 下一步

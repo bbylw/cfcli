@@ -34,18 +34,21 @@ import Callout from "../../components/Callout.tsx";
 | `cf build` | 构建项目并校验 Build Output |
 | `cf deploy` | 构建、上传并部署 |
 | `cf deploy --dry-run` | 构建并校验，但不上传 |
-| `cf deploy <dir>` | 跳过构建，把已构建好的静态目录作为 assets-only Worker 部署 |
+| `cf deploy <dir>` | 跳过构建，把已构建好的静态目录作为 assets-only Worker 部署；默认跳过项目文件，可用 `.assetsignore` 覆盖 |
 | `cf previews deploy` | 部署 Worker 预览；`--secrets-file <FILE>` 随预览上传 JSON 或 `.env` 格式的密钥 |
 | `cf workers delete [worker]` | 删除 Worker；`--delete-containers` 连同其 Container 应用一起删除 |
 | `cf workers versions create` | 上传新版本但不部署 |
 | `cf workers triggers deploy` | 只应用路由、cron 与队列等触发器 |
 | `cf workers types` | 从配置生成 `.cloudflare/types/index.d.ts` |
 | `cf workers check` | 分析打包体积与启动耗时 |
-| `cf migrate` | 把 Wrangler 配置转换为 `cloudflare.config.ts` |
+| `cf migrate` | 把 Wrangler 项目迁移到 cf：转换 Worker 设置、运行项目设置并改写构建设置 |
+| `cf durable-objects export` | 把 SQLite 后端的 Durable Object 数据库下载为单个 SQLite 文件，不会唤醒该对象 |
 
 `cf init` 的常用参数：`--package-manager`（`npm`、`pnpm`、`yarn`、`bun`）、`--no-install`。
 
-`cf deploy` 常用参数：`--message`、`--tag`、`--secrets-file`、`--worker`、`--dispatch-namespace`、`--containers-rollout`、`--no-provision`、`--prebuilt`。
+`cf deploy` 常用参数：`--message`、`--tag`、`--secrets-file`、`--worker`、`--dispatch-namespace`、`--containers-rollout`、`--no-provision`、`--prebuilt`、`--force`。
+
+当部署会把正在生效的 Worker 流量拆分替换成 100% 新版本时，`cf deploy` 会先要求确认。在终端里确认，或传 `--force` 跳过询问；拒绝会保留现有拆分并以非零状态退出。预演不发送请求，只说明真实部署会怎样改变流量。
 
 `--prebuilt` 必须与 Build Output 记录的 mode 一致：Vite 构建总会记录 mode，`cf build` 不带 `--mode` 时记录 `production`，因此部署也要传 `--mode production`。mode 不匹配时命令会在上传前停止并打印应使用的 `--mode`。
 
@@ -88,7 +91,7 @@ cf workers list
 | 命令 | 作用 |
 | --- | --- |
 | `cf complete <shell>` | 输出 shell 补全脚本，支持 `bash`、`fish`、`powershell`；加 `--install` 写入 cf 配置目录，供 shell 启动时直接加载 |
-| `cf update [target]` | 用当前包管理器更新 cf 安装，接受发布标签或确切版本，`--dry-run` 只展示将运行的命令 |
+| `cf self-update [target]` | 用当前包管理器更新 cf 安装，接受发布标签或确切版本，`--dry-run` 只展示将运行的命令；`cf update` 与 `cf self-upgrade` 是隐藏别名 |
 | `cf feedback send` | 向 Cloudflare 上报问题，接受类型、影响与说明等字段，可用 `--body @feedback.json` 发送整份报告 |
 | `cf feedback diagnose` | 返回整项目审查提示词，供智能体检查仓库中为 Cloudflare 功能付出的绕行与重试 |
 | `cf observability tail` | 实时流式查看可观测性事件，可加 `--worker`、`--zone`、`--all` 与 `--filters` |
