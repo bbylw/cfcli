@@ -17,7 +17,7 @@ import Callout from "../../components/Callout.tsx";
 1. **框架自带的命令。** 当 `cf` 探测到受支持的框架时，会用项目中安装的可执行文件（包括提升到 workspace 根目录的依赖）运行该框架的 dev 或 build 命令。在 Vite 或 Vite+ 项目中，包括 `cf init` 创建的项目，就是 `vite` 或 `vp`。
 2. **已安装的 Cloudflare 构建工具。** 否则 `cf` 使用 `package.json` 中声明的 Cloudflare 构建工具：Cloudflare Vite 插件，或在未声明该插件时使用 Wrangler。
 
-`cf` 支持 Cloudflare Vite 插件 2.0 的最新发行版，以及最新版的 Wrangler。Vite 插件 2.0 不依赖 Wrangler。
+`cf` 支持 `@cloudflare/vite-plugin@^2.0.0` 与最新版的 Wrangler。Vite 插件 2.0 已稳定，且不依赖 Wrangler。
 
 使用 Wrangler 打包器迁移的项目，以及自动配置接入的静态站点，会把静态资源目录等构建设置写进生成的 `wrangler.config.ts`。该文件仍是实验性的，可能变化。
 
@@ -75,6 +75,8 @@ cf build
 ```
 
 构建完成后，`cf` 会读取并校验 `.cloudflare/output/v1/`。`cf build` 不上传任何内容，也不需要凭据。旧的 v0 Build Output 会被拒绝，需要重新构建后再部署。
+
+对探测为静态站点的项目，`cf build` 会把构建目录写成 assets-only Build Output，后续可以用 `cf deploy --prebuilt` 直接部署。
 
 ## 部署
 
@@ -206,7 +208,7 @@ cf previews deploy --preview-name my-feature
 cf workers types
 ```
 
-它写入 `.cloudflare/types/index.d.ts`，包含 `Env` 绑定类型与 Workers 运行时类型。传 `--no-include-runtime` 可以省略运行时类型，传 `--mode` 可以为指定模式求值配置。`cf init` 创建的项目带有 `typecheck` 脚本，先运行 `cf workers types`，再运行 Vite+ 的类型检查。
+它写入 `.cloudflare/types/index.d.ts`，包含 `Env` 绑定类型与 Workers 运行时类型。传 `--no-include-runtime` 可以省略运行时类型，传 `--mode` 可以为指定模式求值配置。`cf init` 创建的项目带有 `typecheck` 脚本，运行 `cf workers types && vp check --no-fmt --no-lint`。
 
 分析本地启动性能：
 

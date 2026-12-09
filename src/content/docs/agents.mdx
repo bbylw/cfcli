@@ -1,7 +1,7 @@
 ---
-title: 面向编码智能体
-description: 为编码智能体配置 cf，并帮助它们找到、检查并安全地运行正确的命令。
-group: 智能体
+title: 面向编码Agent
+description: 为编码Agent配置 cf，并帮助它们找到、检查并安全地运行正确的命令。
+group: Agent
 order: 10
 tag: 重点
 featured: true
@@ -9,11 +9,11 @@ featured: true
 
 import Callout from "../../components/Callout.tsx";
 
-编码智能体可以用 `cf` 操作你的 Cloudflare 账号。命令返回 JSON 并自行描述输入，因此智能体不需要预先了解 `cf` 就能找到并运行正确的命令。
+编码Agent可以用 `cf` 操作你的 Cloudflare 账号。命令返回 JSON 并自行描述输入，因此Agent不需要预先了解 `cf` 就能找到并运行正确的命令。
 
-## 为智能体配置 cf
+## 为Agent配置 cf
 
-**1. 全局安装 `cf`**，让每个智能体会话都能调用它：
+**1. 全局安装 `cf`**，让每个Agent会话都能调用它：
 
 ```sh
 npm install --global cf
@@ -27,9 +27,9 @@ npm install --global cf
 cf auth login
 ```
 
-登录会打开浏览器页面等待你批准，所以这一步需要你亲自完成。对于无人值守的智能体，见下文「为无人值守的智能体认证」。
+登录会打开浏览器页面等待你批准，所以这一步需要你亲自完成。对于无人值守的Agent，见下文「为无人值守的Agent认证」。
 
-**3. 让智能体优先使用 `cf`。** 在你的用户级 `AGENTS.md`、`CLAUDE.md` 或等价的指令文件中加入这一句：
+**3. 让Agent优先使用 `cf`。** 在你的用户级 `AGENTS.md`、`CLAUDE.md` 或等价的指令文件中加入这一句：
 
 ```md
 When interacting with Cloudflare, use the `cf` CLI unless the project has a
@@ -38,9 +38,9 @@ Wrangler configuration file.
 
 仍在用 `wrangler.jsonc` 或 `wrangler.toml` 的项目继续由 Wrangler 处理，其余所有 Cloudflare 任务都走 `cf`。
 
-## 帮助智能体找到命令
+## 帮助Agent找到命令
 
-`cf` 有超过 2,900 条命令。与其让智能体逐个产品读帮助文档，不如让它描述任务、检查最佳匹配，然后再运行。
+`cf` 有超过 2,900 条命令。与其让Agent逐个产品读帮助文档，不如让它描述任务、检查最佳匹配，然后再运行。
 
 **1. 描述任务来搜索命令：**
 
@@ -71,7 +71,7 @@ cf schema d1 create
 cf d1 create --name my-database --dry-run
 ```
 
-`cf` 的根级与分组 `--help` 输出开头会提醒智能体先使用 `cf cli search`。如果智能体输入了不存在的命令，`cf` 会列出最接近的匹配。
+`cf` 的根级与分组 `--help` 输出开头会提醒Agent先使用 `cf cli search`。如果Agent输入了不存在的命令，`cf` 会列出最接近的匹配。
 
 ## 查找 Cloudflare 文档
 
@@ -90,13 +90,13 @@ curl -H "Accept: text/markdown" \
 
 两种搜索都应保持泛化：不要在查询里放账号 ID、域名、邮箱、token 等可识别信息。
 
-## 发送智能体反馈
+## 发送Agent反馈
 
-用 `cf feedback send` 上报智能体遇到的 Cloudflare 问题。要让智能体在仓库中排查绕行方案与阻塞点，见[智能体反馈](/docs/feedback)。
+用 `cf feedback send` 上报Agent遇到的 Cloudflare 问题。要让Agent在仓库中排查绕行方案与阻塞点，见[Agent反馈](/docs/feedback)。
 
 ## 读取命令输出
 
-结果以 JSON 写入标准输出；消息（例如选中的 zone）、分页元数据与错误写入标准错误。当标准输出不是终端时，其中只包含结果本身，智能体可以直接解析或用 `jq` 过滤。
+结果以 JSON 写入标准输出；消息（例如选中的 zone）、分页元数据与错误写入标准错误。当标准输出不是终端时，其中只包含结果本身，Agent可以直接解析或用 `jq` 过滤。
 
 - **列表** 把当前页的条目以 JSON 打印到标准输出（通常是数组，部分端点是包裹条目的对象），每次调用只返回一页。分页参数因命令而异，查看命令自身的 `--help`。
 - **不返回数据的变更** 不向标准输出打印任何内容。
@@ -179,10 +179,10 @@ done
 ## 在 Wrangler 项目中工作
 
 <Callout variant="warn" title="先迁移再构建">
-  不要让智能体在只有 Wrangler 配置文件、没有 `cloudflare.config.ts` 的项目里运行 `cf dev`、`cf build` 或 `cf deploy`。这些命令可能生成一份忽略 `wrangler.jsonc` 的新配置，或者直接失败。
+  不要让Agent在只有 Wrangler 配置文件、没有 `cloudflare.config.ts` 的项目里运行 `cf dev`、`cf build` 或 `cf deploy`。这些命令可能生成一份忽略 `wrangler.jsonc` 的新配置，或者直接失败。
 </Callout>
 
-让智能体按以下步骤迁移：
+让Agent按以下步骤迁移：
 
 1. 不写文件地预演迁移：
 
@@ -198,12 +198,12 @@ cf migrate
 
 3. 处理生成的 `cloudflare.config.ts` 中的 `TODO(@cloudflare)` 注释，并就它无法独立决定的选择向你确认。在每一项必填内容处理完之前，构建都会失败。
 
-## 为无人值守的智能体认证
+## 为无人值守的Agent认证
 
-无人值守的智能体（例如 CI 中）无法完成 `cf auth login`。改为设置 `CLOUDFLARE_API_TOKEN`，该 token 的优先级高于任何已保存的登录状态。
+无人值守的Agent（例如 CI 中）无法完成 `cf auth login`。改为设置 `CLOUDFLARE_API_TOKEN`，该 token 的优先级高于任何已保存的登录状态。
 
 ## 检查本地资源
 
-当 `cf dev` 在受支持的编码智能体中运行时，开发服务器还会打印 Local Explorer API 的地址与主要路由。智能体可以通过它读写本 Worker 绑定的数据，并查询本地 trace 与日志。
+当 `cf dev` 在受支持的编码Agent中运行时，开发服务器还会打印 Local Explorer API 的地址与主要路由。Agent可以通过它读写本 Worker 绑定的数据，并查询本地 trace 与日志。
 
 也可以在开发服务器地址后加上 `/cdn-cgi/local/explorer` 打开 Local Explorer，手动查看绑定数据、日志与 trace，或用指定的 cron 表达式和计划时间测试 Cron Triggers。

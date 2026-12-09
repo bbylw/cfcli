@@ -14,7 +14,7 @@ import {
 const stats = [
   { value: "3,000+", label: "可操作的 API" },
   { value: "280", label: "Wrangler 原有命令" },
-  { value: "48%", label: "上周智能体执行占比" },
+  { value: "48%", label: "上周Agent执行占比" },
   { value: "18 个月", label: "Wrangler 维护支持" },
 ];
 
@@ -28,7 +28,7 @@ const cells = [
   {
     span: "md:col-span-2",
     icon: MagnifyingGlassIcon,
-    title: "智能体自己找到命令",
+    title: "Agent自己找到命令",
     body: "用自然语言描述目标，cf cli search 会依据 API 描述与参数返回可用命令，不必先记住命令名。",
     visual: "search" as const,
   },
@@ -36,7 +36,7 @@ const cells = [
     span: "",
     icon: BracketsCurlyIcon,
     title: "JSON 才是默认输出",
-    body: "对人类美化排版，对智能体压缩成单行，省下的是上下文。",
+    body: "对人类美化排版，对Agent压缩成单行，省下的是上下文。",
     visual: "json" as const,
   },
   {
@@ -90,7 +90,7 @@ const coverage = ["Workers", "D1", "R2", "KV", "DNS", "WAF", "Access", "Pages", 
           整个 <span class="nb">Cloudflare API</span>，<br />一个 cf
         </h1>
         <p class="mt-6 max-w-[44ch] text-[15px] leading-relaxed text-fog-500 md:text-[1.02rem]">
-          内置智能体命令搜索、默认 JSON 输出、TypeScript 配置与 Vite 构建，一次覆盖 3,000+ 操作。
+          内置Agent命令搜索、默认 JSON 输出、TypeScript 配置与 Vite 构建，一次覆盖 3,000+ 操作。
         </p>
 
         <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -181,10 +181,10 @@ const coverage = ["Workers", "D1", "R2", "KV", "DNS", "WAF", "Access", "Pages", 
     <div class="shell">
       <div class="max-w-[58ch]" data-reveal>
         <h2 class="headline text-[1.8rem] font-semibold leading-[1.18] tracking-tight text-fog-100 md:text-[2.2rem]">
-          为智能体构建，人类同样顺手
+          为Agent构建，人类同样顺手
         </h2>
         <p class="mt-4 text-[15px] leading-relaxed text-fog-500">
-          每一个设计取舍都指向同一件事：让智能体少花上下文，让你少花时间。
+          每一个设计取舍都指向同一件事：让Agent少花上下文，让你少花时间。
         </p>
       </div>
 
@@ -245,7 +245,7 @@ const coverage = ["Workers", "D1", "R2", "KV", "DNS", "WAF", "Access", "Pages", 
                     <span class="text-[11.5px] text-fog-600">人类可读</span>
                     <span class="font-mono text-[11.5px] text-fog-600">12 行</span>
                     <span class="h-px flex-1 bg-line"></span>
-                    <span class="text-[11.5px] text-fog-600">智能体</span>
+                    <span class="text-[11.5px] text-fog-600">Agent</span>
                     <span class="font-mono text-[11.5px] text-ember-400">1 行</span>
                   </div>
                 </div>
@@ -287,10 +287,10 @@ const coverage = ["Workers", "D1", "R2", "KV", "DNS", "WAF", "Access", "Pages", 
           </h2>
           <div class="mt-5 grid max-w-[46ch] gap-4 text-[15px] leading-relaxed text-fog-500">
             <p>
-              cloudflare.config.ts 让人类与编辑器都读得懂配置。使用 LSP 的智能体可以直接在上下文中解读它，给出更准确的建议。
+              cloudflare.config.ts 让人类与编辑器都读得懂配置。使用 LSP 的Agent可以直接在上下文中解读它，给出更准确的建议。
             </p>
             <p>
-              TOML 没有可访问的模式，JSONC 虽有模式却很少被智能体使用；TypeScript 两者兼得。
+              TOML 没有可访问的模式，JSONC 虽有模式却很少被Agent使用；TypeScript 两者兼得。
             </p>
           </div>
           <a
@@ -360,7 +360,7 @@ const coverage = ["Workers", "D1", "R2", "KV", "DNS", "WAF", "Access", "Pages", 
               全局安装，<br />随时运行
             </h2>
             <p class="mt-4 max-w-[42ch] text-[14.5px] leading-relaxed text-fog-500">
-              cf 1.0 已进入候选发布阶段，配置格式、Build Output 与项目命令已经稳定。
+              cf 1.0 已正式发布，配置格式、Build Output 与项目命令均已稳定。
             </p>
             <div class="mt-6 flex flex-wrap gap-3">
               <a href="/docs/install" class="btn btn-primary">

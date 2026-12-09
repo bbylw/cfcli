@@ -54,7 +54,7 @@ export CLOUDFLARE_API_TOKEN=<API_TOKEN>
 export CLOUDFLARE_ACCOUNT_ID=<ACCOUNT_ID>
 ```
 
-`CLOUDFLARE_API_TOKEN` 的优先级高于任何已保存的登录状态，因此它同时也是无人值守智能体的认证方式。只授予任务实际需要的权限。
+`CLOUDFLARE_API_TOKEN` 的优先级高于任何已保存的登录状态，因此它同时也是无人值守Agent的认证方式。只授予任务实际需要的权限。
 
 <Callout variant="warn" title="保管好 token">
   不要把 API token 写入版本库。在 CI 中使用平台的密钥存储，并把 token 注入为环境变量。若使用 `.env` 文件，确认它已被 `.gitignore` 排除。

@@ -57,7 +57,7 @@ Follow-up work:
 - 打包器由项目设置决定，或沿用探测到的那个：声明了 `@cloudflare/vite-plugin` 的项目使用 Vite，构建设置写入 `vite.config.ts`；其他项目使用项目中安装的 Wrangler，构建设置写入迁移生成的 `wrangler.config.ts`。
 - 不再有 `--bundler` 与 `--no-install`：迁移总是安装项目需要的内容，也不会安装或创建项目设置不需要的工具。
 
-如果项目已经使用 Cloudflare Vite 插件，安装 `@cloudflare/vite-plugin@rc`。2.0 直接读取 `cloudflare.config.ts`，不再有 `configPath` 选项；`vite.config.ts` 里若传了 `configPath`，需要删掉。
+如果项目已经使用 Cloudflare Vite 插件，安装 `@cloudflare/vite-plugin@^2.0.0`。2.0 直接读取 `cloudflare.config.ts`，不再有 `configPath` 选项；`vite.config.ts` 里若传了 `configPath`，需要删掉。
 
 ## 运行迁移
 
@@ -114,9 +114,9 @@ exports: { Counter: exports.durableObject({ storage: "sqlite" }) }
 
 在预览（Previews）中使用隔离的 Durable Object 时，应改用 [`ctx.exports` 与 `cf` 配置](https://developers.cloudflare.com/workers/previews/resources/#use-cf-configuration)；具名的 `bindings.durableObject()` 绑定指向的是已部署的 Worker。
 
-## 使用智能体迁移
+## 使用Agent迁移
 
-可以让编码智能体按顺序执行：`cf migrate --dry-run` 预演、`cf migrate` 执行、然后逐项处理 `TODO(@cloudflare)` 注释，并就它无法独立决定的选择向你确认。monorepo 中要指定配置文件时，两条命令都加上 `--wrangler-config`。
+可以让编码Agent按顺序执行：`cf migrate --dry-run` 预演、`cf migrate` 执行、然后逐项处理 `TODO(@cloudflare)` 注释，并就它无法独立决定的选择向你确认。monorepo 中要指定配置文件时，两条命令都加上 `--wrangler-config`。
 
 ## 移除 Wrangler 配置
 
@@ -126,4 +126,4 @@ Wrangler 不会读取 `cloudflare.config.ts`。如果项目中仍要运行 Wrang
 
 ## 迁移之后
 
-`cf` 1.0 稳定版发布时，Cloudflare 将发布 Wrangler 的最后一个主要版本，引导你迁移到 `cf`。稳定版发布后，Wrangler 仍会获得 18 个月的维护支持，留出充足的迁移时间。
+`cf` 1.0 稳定版发布后，Cloudflare 会继续为 Wrangler 提供 18 个月的维护支持，留出充足的迁移时间。

@@ -35,10 +35,10 @@ cf feedback send \
 ```
 
 - `cf feedback send` 接受 `--type`、`--impact`、`--message` 等字段，也可以用 `--body @feedback.json` 发送整份 JSON 报告，`--dry-run` 只预览请求。
-- `cf feedback diagnose` 返回一份整项目审查提示词，供智能体检查仓库里为 Cloudflare 功能付出的绕行与重试。
-- 连接 Cloudflare API MCP server 的智能体可以用 `submit_feedback` 工具提交同一份报告。
+- `cf feedback diagnose` 返回一份整项目审查提示词，供Agent检查仓库里为 Cloudflare 功能付出的绕行与重试。
+- 连接 Cloudflare API MCP server 的Agent可以用 `submit_feedback` 工具提交同一份报告。
 
-细节见本站的[智能体反馈](/docs/feedback)页面。
+细节见本站的[Agent反馈](/docs/feedback)页面。
 
 ## 补全脚本改为安装到文件
 
@@ -58,9 +58,9 @@ cf complete zsh --install
 - `CLOUDFLARE_ACCOUNT_ID` 与 Build Output 记录的账号不一致时，部署、上传版本与应用触发器会在任何 API 请求（包括 `--dry-run`）之前失败，并指出这个值来自哪个文件。
 - Wrangler 配置文件存在、但迁移被拒绝、无法询问或需要显式路径时，`cf deploy`、`cf build` 与 `cf dev` 不再回退到框架配置，而是停下来提示先运行 `cf migrate`。CI 中检测到旧式 Pages Functions 时也会给出迁移说明，而不是笼统的「找不到开发服务器」。
 
-## 更多编码智能体被识别
+## 更多编码Agent被识别
 
-`cf` 现在能识别 Google Antigravity、GitHub Copilot CLI、Kiro、Junie、Goose 与 Cline，并从各自的会话标记中记录会话 ID。任何 `AI_AGENT` 值都会被视为智能体运行；遇到不认识的名称时记为 `unknown`，同时保留它给出的名字。
+`cf` 现在能识别 Google Antigravity、GitHub Copilot CLI、Kiro、Junie、Goose 与 Cline，并从各自的会话标记中记录会话 ID。任何 `AI_AGENT` 值都会被视为Agent运行；遇到不认识的名称时记为 `unknown`，同时保留它给出的名字。
 
 ## 命令面：随 API schema 前进
 
@@ -78,7 +78,7 @@ cf complete zsh --install
 
 ## 文档同步
 
-官方文档站点补上了 [Agent feedback](https://developers.cloudflare.com/cf/agent-feedback/) 页面，本站对应的[智能体反馈](/docs/feedback)页已同步。分页的列表命令现在把 `result_info:` 开头的分页元数据写到标准错误，标准输出保持为可直接交给 `jq` 的 JSON，[面向编码智能体](/docs/agents)与[用命令行管理资源](/docs/resources)两页已补充说明。预览中使用隔离 Durable Object 的方式（`ctx.exports` 配合 cf 配置）也补进了[从 Wrangler 迁移](/docs/migrate)。
+官方文档站点补上了 [Agent feedback](https://developers.cloudflare.com/cf/agent-feedback/) 页面，本站对应的[Agent反馈](/docs/feedback)页已同步。分页的列表命令现在把 `result_info:` 开头的分页元数据写到标准错误，标准输出保持为可直接交给 `jq` 的 JSON，[面向编码Agent](/docs/agents)与[用命令行管理资源](/docs/resources)两页已补充说明。预览中使用隔离 Durable Object 的方式（`ctx.exports` 配合 cf 配置）也补进了[从 Wrangler 迁移](/docs/migrate)。
 
 ## 参考
 

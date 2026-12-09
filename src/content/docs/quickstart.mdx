@@ -3,7 +3,7 @@ title: 部署第一个 Worker
 description: 用 cf init 创建项目，在本地开发，再通过 cf deploy 部署到你的 Cloudflare 账号。
 group: 开始
 order: 2
-tag: 教程
+tag: 指南
 ---
 
 import Callout from "../../components/Callout.tsx";
@@ -28,7 +28,7 @@ cf init my-worker
 - `test/index.test.ts` 与 `vitest.config.ts`：在 Workers 运行时中对 Worker 运行测试。
 - `tsconfig.json`：TypeScript 配置，包含生成的类型目录。
 - `.gitignore`：已排除 `.cloudflare/` 与 `.env*` 等文件。
-- `package.json`：提供 `dev`、`build`、`deploy` 脚本，分别运行对应的 `cf` 命令；另有 `check`、`format`、`test` 与 `typecheck` 脚本运行 Vite+。它声明了 `cf` 与 Cloudflare Vite 插件 2.0 的候选发布版，但不声明 Wrangler。
+- `package.json`：提供 `dev`、`build`、`deploy` 脚本，分别运行对应的 `cf` 命令；另有 `check`、`format`、`test` 与 `typecheck` 脚本，其中 `typecheck` 运行 `cf workers types && vp check --no-fmt --no-lint`。它声明稳定的 `cf` 与 `@cloudflare/vite-plugin@^2.0.0`，但不声明 Wrangler。
 - `.cloudflare/types/index.d.ts`：生成的绑定与运行时类型。
 
 使用 pnpm 时，`cf init` 还会写入 `pnpm-workspace.yaml`，用于批准依赖需要的构建脚本；使用 Yarn 时写入 `.yarnrc.yml`。
@@ -152,4 +152,4 @@ echo ".cloudflare/" >> .gitignore
 
 - 想管理 zone 与 DNS，读[用命令行管理资源](/docs/resources)。
 - 想配置绑定与触发器，读 [cloudflare.config.ts](/docs/config)。
-- 想配合编码智能体工作，读[面向编码智能体](/docs/agents)。
+- 想配合编码Agent工作，读[面向编码Agent](/docs/agents)。

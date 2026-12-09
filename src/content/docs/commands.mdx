@@ -22,6 +22,7 @@ import Callout from "../../components/Callout.tsx";
 | `cf auth deactivate` | 解除目录绑定 |
 | `cf auth delete <NAME>` | 删除 profile |
 | `cf auth list` | 列出所有 profile |
+| `cf auth scopes` | 按产品列出已授权的 OAuth scope，可传产品名、`--all` 或 `--filter <TERM>` |
 
 在远程机器、SSH 或容器中加 `--no-browser`，需要重新登录时加 `--force`。
 
@@ -42,7 +43,7 @@ import Callout from "../../components/Callout.tsx";
 | `cf workers types` | 从配置生成 `.cloudflare/types/index.d.ts` |
 | `cf workers check` | 分析打包体积与启动耗时 |
 | `cf migrate` | 把 Wrangler 项目迁移到 cf：转换 Worker 设置、运行项目设置并改写构建设置 |
-| `cf durable-objects export` | 把 SQLite 后端的 Durable Object 数据库下载为单个 SQLite 文件，不会唤醒该对象 |
+| `cf durable-objects export` | 把 SQLite 后端的 Durable Object 数据库下载为单个 SQLite 文件，不会唤醒该对象；用 `--worker`、`--class`、`--name` 指定对象，也可用 `--namespace-id` 与 `--id` 替代 |
 
 `cf init` 的常用参数：`--package-manager`（`npm`、`pnpm`、`yarn`、`bun`）、`--no-install`。
 
@@ -84,7 +85,7 @@ cf workers list
 | `cf <command> --help` | 显示命令自身的用法 |
 | `--dry-run` | 打印请求而不发送，不需要凭据 |
 
-驱动智能体的典型顺序是：`cf cli search` → `cf schema` → `--dry-run` → 正式运行。
+驱动Agent的典型顺序是：`cf cli search` → `cf schema` → `--dry-run` → 正式运行。
 
 ## 其他
 
@@ -92,8 +93,8 @@ cf workers list
 | --- | --- |
 | `cf complete <shell>` | 输出 shell 补全脚本，支持 `bash`、`fish`、`powershell`；加 `--install` 写入 cf 配置目录，供 shell 启动时直接加载 |
 | `cf self-update [target]` | 用当前包管理器更新 cf 安装，接受发布标签或确切版本，`--dry-run` 只展示将运行的命令；`cf update` 与 `cf self-upgrade` 是隐藏别名，`cf update` 会提示改用新名字（`--quiet` 可隐藏） |
-| `cf feedback send` | 向 Cloudflare 上报问题，接受类型、影响与说明等字段，可用 `--body @feedback.json` 发送整份报告 |
-| `cf feedback diagnose` | 返回整项目审查提示词，供智能体检查仓库中为 Cloudflare 功能付出的绕行与重试 |
+| `cf feedback send` | 向 Cloudflare 上报问题，接受类型、影响与说明等字段，也可用 `--body` 传入内联 JSON 报告 |
+| `cf feedback diagnose` | 返回整项目审查提示词，供Agent检查仓库中为 Cloudflare 功能付出的绕行与重试 |
 | `cf observability tail` | 实时流式查看可观测性事件，可加 `--worker`、`--zone`、`--all` 与 `--filters` |
 | `cf --version` | 显示版本 |
 
@@ -118,5 +119,5 @@ cf workers list
 配置方面，`wrangler.toml` / `wrangler.jsonc` 中的 `vars` 对应 `bindings.text()`，`kv_namespaces` 对应 `bindings.kv()`，`d1_databases` 对应 `bindings.d1()`，`r2_buckets` 对应 `bindings.r2()`，`routes`、`triggers.crons` 与 `queues.consumers` 对应 `triggers.*`。
 
 <Callout variant="note">
-  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.0 处于候选发布阶段，配置格式与 Build Output 已稳定，少数不常用的 API 命令仍可能在 1.0 前调整。
+  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.0 已正式发布，配置格式与 Build Output 稳定；生成的 API 命令随上游固定的 Cloudflare API 模式更新。
 </Callout>

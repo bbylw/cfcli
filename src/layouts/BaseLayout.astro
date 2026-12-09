@@ -20,7 +20,7 @@ interface Props {
 
 const {
   title,
-  description = "cf 是面向整个 Cloudflare API 的智能体 CLI：内置命令搜索、默认 JSON 输出、以 TypeScript 编写 cloudflare.config.ts，并以 Vite 作为默认构建工具。",
+  description = "cf 是面向整个 Cloudflare API 的Agent CLI：内置命令搜索、默认 JSON 输出、以 TypeScript 编写 cloudflare.config.ts，并以 Vite 作为默认构建工具。",
   image = "/og.png",
   type = "website",
   publishedTime,
@@ -29,7 +29,7 @@ const {
 } = Astro.props;
 
 const SITE_NAME = "cf 中文站";
-const fullTitle = title ? `${title} · cf` : "cf：面向整个 Cloudflare API 的智能体 CLI";
+const fullTitle = title ? `${title} · cf` : "cf：面向整个 Cloudflare API 的Agent CLI";
 const origin = Astro.site ?? Astro.url;
 const canonical = new URL(Astro.url.pathname, origin);
 const socialImage = new URL(image, origin);
@@ -102,13 +102,13 @@ const socialImage = new URL(image, origin);
     <div class="border-b border-line bg-ink-900/60 print:hidden">
       <div class="shell flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2.5 text-center">
         <p class="text-[13px] text-fog-500">
-          cf 1.0 候选发布版现已推出，完整映射整个 Cloudflare API。
+          cf 1.0 正式发布，完整映射整个 Cloudflare API。
         </p>
         <a
-          href="/blog/cf-launch"
+          href="/blog/cf-1-0"
           class="inline-block text-[13px] font-medium text-ember-400 transition-colors hover:text-ember-500"
         >
-          阅读发布公告
+          阅读发布说明
         </a>
       </div>
     </div>

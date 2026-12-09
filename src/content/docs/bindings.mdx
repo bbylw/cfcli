@@ -8,7 +8,7 @@ tag: 参考
 
 import Callout from "../../components/Callout.tsx";
 
-`bindings` 让 Worker 的每一项平台能力都可发现。环境变量、存储、数据库与队列都由编辑器自动补全并给出解释，智能体也能同样受益。
+`bindings` 让 Worker 的每一项平台能力都可发现。环境变量、存储、数据库与队列都由编辑器自动补全并给出解释，Agent也能同样受益。
 
 ## 基本形态
 
@@ -70,7 +70,7 @@ export default defineConfig(({ mode }) => ({
 导出 Durable Object 与 Workflow 类时，用配置中的 `worker.exports` 声明它们的生命周期，而不是 Wrangler 的 migrations；详见 [cloudflare.config.ts](/docs/config)。
 
 <Callout variant="tip" title="类型即文档">
-  `bindings.queue<{ userId: string }>` 中的泛型会一路传递到消费代码。智能体读到这里就知道消息体的形状，不需要额外说明。
+  `bindings.queue<{ userId: string }>` 中的泛型会一路传递到消费代码。Agent读到这里就知道消息体的形状，不需要额外说明。
 </Callout>
 
 ## 省略资源标识符

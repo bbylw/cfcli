@@ -1,7 +1,7 @@
 ---
 title: 用自然语言找命令
 description: 用 cf cli search 描述任务、用 cf schema 检查请求，再用 --dry-run 安全预演。
-group: 智能体
+group: Agent
 order: 11
 tag: 重点
 featured: true
@@ -54,7 +54,7 @@ cf d1 create --name my-database --dry-run
 
 ## 自动注入的提示
 
-`cf` 的根级与分组 `--help` 输出开头会提醒智能体先使用 `cf cli search`。当智能体第一次运行 `--help` 时就会看到这条提示，因此通常无需额外配置。
+`cf` 的根级与分组 `--help` 输出开头会提醒Agent先使用 `cf cli search`。当Agent第一次运行 `--help` 时就会看到这条提示，因此通常无需额外配置。
 
 <Callout variant="tip">
   想自己浏览而不是搜索时，可以给 `cf`、给某个产品（如 `cf dns`）或给任意命令加上 `--help`。

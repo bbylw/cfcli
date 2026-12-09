@@ -13,7 +13,7 @@ import Callout from "../../components/Callout.tsx";
 ## 环境要求
 
 - 一个 Cloudflare 账号。
-- Node.js：支持最新的 LTS 版本与当前活跃版本。`cf` 会跟随每个受支持的 Node.js 主版本的最新次版本。
+- Node.js：受支持的主版本为 22、24 与 26，最低版本分别为 22.23.0、24.22.0 与 26.12.0；每个主版本内更高的次版本也可用。
 
 <Callout variant="warn" title="运行时">
   Bun 目前不受支持。当 `cf` 运行在 Bun 上时，任何需要加载 `cloudflare.config.ts` 的命令都会失败。
@@ -47,13 +47,15 @@ cf --version
 
 ```sh
 cf self-update
-cf self-update 1.0.0-rc.9
+cf self-update 1.0.0
 cf self-update --dry-run
 ```
 
+`self-update` 支持 npm、pnpm、Yarn、Bun 与 Vite+ 安装；全局 Yarn 安装仅支持 Yarn Classic。若 `cf` 是通过全局 pnpm group 安装的，请手动更新该 group，以免一并改动同组其他包。一次性运行可以使用 `npx cf@latest`。
+
 旧的 `cf update` 仍作为隐藏别名可用，运行时它会先提示 `cf self-update` 才是正式命令（加 `--quiet` 可隐藏提示）；`cf self-upgrade` 也是别名。项目把 `cf` 固定为依赖时，在该项目内运行会更新项目依赖；要更新全局副本，请在未固定 `cf` 的目录中运行。
 
-项目也可以把 `cf` 装为开发依赖。此时在该项目内，全局的 `cf` 命令会转去运行项目里安装的版本，于是协作伙伴、编码智能体与 CI 用的都是同一个发行版。用 `cf init` 创建的项目已经自带它。
+项目也可以把 `cf` 装为开发依赖。此时在该项目内，全局的 `cf` 命令会转去运行项目里安装的版本，于是协作伙伴、编码Agent与 CI 用的都是同一个发行版。用 `cf init` 创建的项目已经自带它。
 
 ```sh
 npm i -D cf
@@ -125,10 +127,9 @@ cf cli search "create a DNS record"
 
 1. `CLOUDFLARE_ACCOUNT_ID` 环境变量。
 2. `cloudflare.config.ts` 默认导出中的 `accountId` 字段。
-3. `cf` 在该项目此前的命令中保存的账号。
-4. 你的凭据唯一可访问的账号。如果有多个，`cf` 会要求你选择一个。
+3. 你的凭据唯一可访问的账号。如果有多个，`cf` 会要求你选择一个；同一次调用中的后续命令会复用这个选择，但不会在调用之间保存。
 
-在非交互式会话（例如脚本或 CI 任务）中，如果凭据可访问多个账号且没有已设置或保存的账号，命令将失败。
+在非交互式会话（例如脚本或 CI 任务）中，如果凭据可访问多个账号且没有设置账号，命令将失败。
 
 ## 选择 zone
 
@@ -189,10 +190,10 @@ API 命令会从当前目录的 `.env` 文件读取以下变量：
 
 ## 配置 shell 补全
 
-把补全脚本追加到 shell 配置，然后重启 shell：
+安装补全脚本并重启 shell：
 
 ```sh
-cf complete zsh >> ~/.zshrc
+cf complete zsh --install
 ```
 
-`cf complete` 同样支持 `bash`、`fish` 与 `powershell`。
+命令会把脚本写入 cf 的配置目录，并打印一行可放进 `~/.zshrc` 的加载代码。不加 `--install` 时，`cf complete` 仍会把补全脚本写到标准输出，适合 `eval "$(cf complete zsh)"`。`cf complete` 同样支持 `bash`、`fish` 与 `powershell`。

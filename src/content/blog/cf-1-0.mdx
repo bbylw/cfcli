@@ -1,0 +1,73 @@
+---
+title: "cf 1.0 稳定版发布：配置、Build Output 与 Vite 插件进入稳定版"
+description: 汇总 cf 1.0.0 的稳定版变化：依赖转为稳定版本、cf init 使用 @cloudflare/vite-plugin@^2.0.0、durable-objects export 改用命名参数、移除 @file 参数加载，以及 API 命令面的更新。
+publishedAt: 2026-12-08
+author: 本站编辑部
+role: 社区整理
+minutes: 5
+---
+
+上游在 12 月 8 日发布了 `cf@1.0.0`。这是 `cf` 的第一个稳定版本：`cloudflare.config.ts`、Build Output、运行时类型与 Miniflare 都从候选版本切换到稳定包，项目命令的用法没有再一次调整。
+
+## 依赖与工具链进入稳定版
+
+1.0.0 使用稳定的 Workers 配置、Build Output、运行时类型与 Miniflare 包。`cf init` 生成的新项目改用 `@cloudflare/vite-plugin@^2.0.0`，不再声明候选版本。
+
+如果现有项目的 `@cloudflare/vite-plugin` 还是 beta 或 release candidate，升级到稳定版即可：
+
+```sh
+npm install --save-dev @cloudflare/vite-plugin@^2.0.0
+```
+
+Vite 项目现在要求 `@cloudflare/vite-plugin@^2.0.0` 才能产出兼容的 Build Output。2.0 直接读取 `cloudflare.config.ts`，不再有 `configPath` 选项；`vite.config.ts` 里若传了 `configPath`，需要删掉。
+
+## `cf durable-objects export` 改用命名参数
+
+**破坏性变化。** 选择要导出的 Durable Object 时，不再使用位置参数，改用 `--worker`、`--class` 与 `--name`：
+
+```sh
+cf durable-objects export --worker chat --class Room --name lobby
+```
+
+仍可以用 `--namespace-id` 代替 `--worker` 与 `--class`，用 `--id` 代替 `--name`。下载行为不变：命令不会唤醒对象，输出仍是单个 SQLite 文件。
+
+## 参数不再把 `@file` 当作文件内容
+
+**破坏性变化。** CLI 参数中的字符串不再以 `@` 开头加载文件，`@` 会按字面值传入。给 `--body` 与结构化 JSON 选项传值时，请直接写内联 JSON：
+
+```sh
+cf workflows instances create --body '{"params":{"key":"value"}}'
+```
+
+需要从文件读取 JSON 时，用 shell 把文件内容展开：
+
+```sh
+cf feedback send --body "$(cat feedback.json)"
+```
+
+对接受 JSON 字符串请求体的命令，`--body '"@example"'` 会发送字符串 `@example`，而不是文件内容。Registrar 的 `--contacts` 与 Observability 的 `--filters` 同样改为内联 JSON；二进制 multipart 字段则直接接受普通文件路径，例如 `cf ai to-markdown --files first.html second.pdf`，主载荷继续用 `--file <path>` 传入。
+
+## 静态站点的构建产物更直接
+
+探测为静态站点的项目，`cf build` 现在会把构建目录写成 assets-only Build Output。后续可以用 `cf deploy --prebuilt` 直接部署这份产物，不必再手动把构建目录传给 `cf deploy`。
+
+## 命令面跟随 API 模式
+
+这一轮把生成的命令面更新到 Cloudflare API 模式的 `7d93790ecf3e` 修订。以下命令重命名没有兼容别名，需要更新脚本：
+
+- `cf rulesets update` → `cf rulesets replace`
+- `cf rulesets entrypoint update` → `cf rulesets entrypoint replace`
+- `cf cloudforce-one priority-intelligence profile update` → `cf cloudforce-one priority-intelligence profile replace`
+
+生成命令仍以 `cf --help` 的实际输出为准。
+
+## 其他修复
+
+`cf self-update` 在更新过程被中断时，会保留当前已安装的 cf 二进制，不会留下一个不可用的安装。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [安装与登录](/docs/install)
+- [命令参考](/docs/commands)
+- [开发、构建与部署](/docs/vite)

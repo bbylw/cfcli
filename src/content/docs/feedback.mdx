@@ -1,16 +1,16 @@
 ---
-title: 智能体反馈
-description: 让编码智能体审查 Cloudflare 项目，并通过 cf 或 Cloudflare API MCP server 提交反馈。
-group: 智能体
+title: Agent反馈
+description: 让编码Agent审查 Cloudflare 项目，并通过 cf 或 Cloudflare API MCP server 提交反馈。
+group: Agent
 order: 12
 tag: 指南
 ---
 
-把 bug、功能建议，以及你或你的编码智能体卡住的地方发送给 Cloudflare。单个问题写一段简短说明就够了；范围更大的报告，可以让智能体审查已有项目中的绕行方案与阻塞点。
+把 bug、功能建议，以及你或你的编码Agent卡住的地方发送给 Cloudflare。单个问题写一段简短说明就够了；范围更大的报告，可以让Agent审查已有项目中的绕行方案与阻塞点。
 
 ## 审查已有项目
 
-通过 `cf feedback diagnose` 获取项目审查提示词。也可以把编码智能体打开在项目根目录，直接粘贴下面这段提示词：
+通过 `cf feedback diagnose` 获取项目审查提示词。也可以把编码Agent打开在项目根目录，直接粘贴下面这段提示词：
 
 ```txt
 审查这个仓库如何使用 Cloudflare，并起草发给 Cloudflare 的反馈。
@@ -45,7 +45,13 @@ cf feedback send \
   --message "部署输出没有指明选中的环境，我只好去控制台确认。"
 ```
 
-要从文件发送 JSON 报告，运行 `cf feedback send --body @feedback.json`。下面的报告描述一个 CLI 搜索问题；发送前把示例 `submission_id` 换成新的 UUID。
+要发送整份 JSON 报告，用 `--body` 传入内联 JSON；从文件读取时可以这样写：
+
+```sh
+cf feedback send --body "$(cat feedback.json)"
+```
+
+`cf` 不再把 `@file` 解析为文件内容，`@` 会按字面值传给命令。下面的报告描述一个 CLI 搜索问题；发送前把示例 `submission_id` 换成新的 UUID。
 
 ```json title="feedback.json"
 {
@@ -64,6 +70,6 @@ cf feedback send \
 
 ## 用 Cloudflare API MCP server 发送
 
-如果智能体连接了 [Cloudflare API MCP server](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/#cloudflare-api-mcp-server)，它可以用 `submit_feedback` 发送已获批准的报告。该工具需要 `message`、`type` 与 `impact`，也接受产品、任务、预期与实际结果等可选细节。`message` 最多 4,000 个字符。
+如果Agent连接了 [Cloudflare API MCP server](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/#cloudflare-api-mcp-server)，它可以用 `submit_feedback` 发送已获批准的报告。该工具需要 `message`、`type` 与 `impact`，也接受产品、任务、预期与实际结果等可选细节。`message` 最多 4,000 个字符。
 
 工具会返回 `submission_id`。同一份报告只通过 CLI 或 MCP 工具之一发送，不要两边都发。

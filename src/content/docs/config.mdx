@@ -11,8 +11,8 @@ import Callout from "../../components/Callout.tsx";
 
 `cloudflare.config.ts` 是 Workers 项目使用的类型化配置文件，默认导出可以定义 Worker、容器应用以及账号设置。因为它是 TypeScript 模块，所以可以使用 import、函数、环境变量与异步值。
 
-<Callout variant="note" title="1.0 候选发布">
-  以 `cloudflare.config.ts` 进行编程式配置已随 `cf` 1.0 进入候选发布阶段，官方预期配置格式会保持不变直至稳定版。加载该文件需要受支持的 Node.js（最新 LTS 与当前活跃版本），并且不支持 Bun。
+<Callout variant="note" title="1.0 稳定版">
+  以 `cloudflare.config.ts` 进行编程式配置已随 `cf` 1.0 稳定版发布，配置格式保持稳定。加载该文件需要受支持的 Node.js（22.23.0、24.22.0 或 26.12.0 及更高次版本），并且不支持 Bun。
 </Callout>
 
 在项目的 `package.json` 中设置 `"type": "module"`。否则 Node.js 每次加载该文件都会打印警告；若设为 `"type": "commonjs"`，加载会直接失败。
