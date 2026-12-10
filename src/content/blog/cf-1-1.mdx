@@ -1,0 +1,72 @@
+---
+title: "cf 1.1.0：容器 SSH 不再需要密钥，部署可控制 Durable Object 代码更新"
+description: 汇总 cf 1.1.0 的变化：cf containers ssh 无需 OpenSSH 与 authorized_keys、cf deploy 新增 Durable Object 代码更新选项、429 错误带重试提示，以及 cf dev 帮助与参数校验的清理。
+publishedAt: 2026-12-10
+author: 本站编辑部
+role: 社区整理
+minutes: 4
+---
+
+上游在 12 月 10 日发布了 `cf@1.1.0`。这是 1.0 之后的第一个功能版本：`cloudflare.config.ts` 与 Build Output 的结构没有变化，新增的功能集中在容器、部署和错误处理上。
+
+## 容器 SSH 不再依赖 SSH 密钥
+
+`cf containers ssh` 现在可以在没有 OpenSSH、也没有容器 `authorized_keys` 的情况下打开一个 shell。
+
+这项能力适用于由 Durable Object 管理的容器（`schedulingPolicy: "durable-object"`），但如果容器位于某个 jurisdiction，或在新连接可用之前就已经启动，仍会走原有路径。其他容器继续用 OpenSSH 与授权密钥连接。
+
+`--` 之后的命令会在容器内运行，`cf` 以该命令的退出码退出。当标准输入与标准输出都是终端时会分配伪终端，可以用 `--tty` 或 `--no-tty` 改变这个行为。
+
+**行为变化：** 命令不再经过远端 shell。要使用管道等 shell 语法，请显式运行 `sh -c`：
+
+```sh
+cf containers ssh <ID> -- sh -c 'ls / | head'
+```
+
+OpenSSH 的 `ProxyCommand` 用法仍然可用。通过 `ProxyCommand` 在 `--` 之后传命令时，需要加上 `--stdio`。隐藏的 OpenSSH 选项与已弃用的 `--legacy-openssh` 也会继续用 OpenSSH 连接。
+
+## 部署时可控制 Durable Object 的代码更新
+
+`cf deploy` 新增两个参数，与 `cf workers deployments create` 保持一致：
+
+```sh
+cf deploy --durable-objects-code-update-mode deferred \
+  --durable-objects-code-update-max-delay 300
+```
+
+- `immediate`：重置活跃的 Durable Object，立即应用新代码。
+- `deferred`：让对象继续运行当前代码，直到它休眠，或达到最大延迟。
+
+省略这两个参数时，使用 API 的默认策略。
+
+## 429 错误给出可操作的信息
+
+遇到 HTTP 429 时，终端会显示重试提示。标准错误被重定向时，会收到一条紧凑的 JSON 错误记录，其中包含 API 诊断、服务端给出的重试时间与请求标识。标准输出与失败退出码没有变化。
+
+## `cf dev` 的帮助只显示它接受的参数
+
+`cf dev` 不接受 `--local` 与 `--persist-to`，所以这两个参数不再出现在 `cf dev --help` 中。它们是 `cf` 的资源命令参数，不是开发服务器的参数。
+
+Wrangler 项目要把本地状态目录传给开发服务器时，放在 `--` 之后：
+
+```sh
+cf dev -- --persist-to=./local-state
+```
+
+使用 Cloudflare Vite 插件的项目，在 `vite.config.ts` 中配置本地持久化。
+
+## 参数校验更严格
+
+- `cf secrets-store secrets create --dry-run` 会在预演输出中隐藏敏感字段，同时保留密钥名称等非敏感内容。
+- 数字参数收到非数字或无穷值时，例如 `--per-page abc` 或 `--per-page Infinity`，会在发送请求或预演之前失败，并在错误中点名该参数。重复传入数字参数也会报错，而不是发成数组。
+
+## 命令面跟随五个 API 模式修订
+
+这一轮跟随了 Cloudflare API 模式的五次修订。更新日志没有列出破坏性重命名，生成命令仍以 `cf --help` 的实际输出为准。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [安装与登录](/docs/install)
+- [开发、构建与部署](/docs/vite)
+- [命令参考](/docs/commands)

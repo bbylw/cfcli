@@ -47,7 +47,9 @@ import Callout from "../../components/Callout.tsx";
 
 `cf init` 的常用参数：`--package-manager`（`npm`、`pnpm`、`yarn`、`bun`）、`--no-install`。
 
-`cf deploy` 常用参数：`--message`、`--tag`、`--secrets-file`、`--worker`、`--dispatch-namespace`、`--containers-rollout`、`--no-provision`、`--prebuilt`、`--force`。
+`cf deploy` 常用参数：`--message`、`--tag`、`--secrets-file`、`--worker`、`--dispatch-namespace`、`--containers-rollout`、`--durable-objects-code-update-mode`、`--durable-objects-code-update-max-delay`、`--no-provision`、`--prebuilt`、`--force`。
+
+`--durable-objects-code-update-mode` 接受 `immediate` 与 `deferred`：前者立即重置活跃的 Durable Object 并应用新代码，后者等对象休眠或达到 `--durable-objects-code-update-max-delay` 设置的延迟后再更新。省略时使用 API 默认策略。
 
 当部署会把正在生效的 Worker 流量拆分替换成 100% 新版本时，`cf deploy` 会先要求确认。在终端里确认，或传 `--force` 跳过询问；拒绝会保留现有拆分并以非零状态退出。预演不发送请求，只说明真实部署会怎样改变流量。
 
@@ -74,6 +76,18 @@ cf workers list
 
 - `--zone` / `-z` 接受 zone ID 或域名。
 - 账号作用域的命令使用 `CLOUDFLARE_ACCOUNT_ID`，或在配置中设置的账号。
+
+## 容器
+
+`cf containers ssh <ID>` 连接容器实例。由 Durable Object 管理的容器不再需要 OpenSSH 或容器中的 `authorized_keys`；其他容器仍通过 OpenSSH 与授权密钥连接。
+
+`--` 之后的命令在容器内运行，`cf` 以该命令的退出码退出。命令不再经过远端 shell，需要管道等 shell 语法时用 `sh -c`：
+
+```sh
+cf containers ssh <ID> -- sh -c 'ls / | head'
+```
+
+标准输入与标准输出都是终端时默认分配伪终端，可用 `--tty` 或 `--no-tty` 改变。通过 OpenSSH `ProxyCommand` 在 `--` 之后传命令时，需要加 `--stdio`。
 
 ## 发现与检查
 
@@ -119,5 +133,5 @@ cf workers list
 配置方面，`wrangler.toml` / `wrangler.jsonc` 中的 `vars` 对应 `bindings.text()`，`kv_namespaces` 对应 `bindings.kv()`，`d1_databases` 对应 `bindings.d1()`，`r2_buckets` 对应 `bindings.r2()`，`routes`、`triggers.crons` 与 `queues.consumers` 对应 `triggers.*`。
 
 <Callout variant="note">
-  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.0 已正式发布，配置格式与 Build Output 稳定；生成的 API 命令随上游固定的 Cloudflare API 模式更新。
+  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.1 已发布，配置格式与 Build Output 稳定；生成的 API 命令随上游固定的 Cloudflare API 模式更新。
 </Callout>

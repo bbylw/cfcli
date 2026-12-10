@@ -98,6 +98,8 @@ cf deploy
 | `--secrets-file <PATH>` | 随版本上传 JSON 或 `.env` 格式的密钥文件 |
 | `--dispatch-namespace <NAMESPACE>` | 把 Workers for Platforms 的用户 Worker 部署到指定 dispatch 命名空间 |
 | `--containers-rollout <STRATEGY>` | 设置容器发布策略：`immediate`、`gradual` 或 `none` |
+| `--durable-objects-code-update-mode <MODE>` | 设置 Durable Object 的代码更新策略：`immediate` 立即重置活跃对象并应用新代码，`deferred` 等对象休眠或达到最大延迟后再更新；省略时用 API 默认策略 |
+| `--durable-objects-code-update-max-delay <SECONDS>` | 设置 `deferred` 策略的最大等待时间 |
 | `--worker <NAME>` | 从 Build Output 中选择一个 Worker，而不是默认 Worker |
 | `--prebuilt` | 不重新构建，直接部署已有的 Build Output |
 | `--no-provision` | 绑定缺少资源标识符时失败，而不是自动创建资源 |
@@ -223,3 +225,5 @@ cf workers check
 `--local` 只对少数资源有效，主要是 KV 键、通过 `cf d1 raw` 的 D1 数据库、`cf d1 migrations list`、`cf d1 migrations apply` 以及 R2 对象。没有本地实现的命令，包括 `cf d1 query`，会返回 `This command has no local equivalent.`，而不会去调用 Cloudflare API。
 
 `cf` 会为每条命令启动一个短命的本地运行时，因此不需要先运行开发服务器。默认把数据放在最近的 `cloudflare.config.ts` 旁的 `.cloudflare/state/v3`，Cloudflare Vite 插件 2.0 使用同一目录，所以 `cf kv keys list --local` 能读到开发服务器写入的数据。用 `--persist-to <DIRECTORY>` 改为 `<DIRECTORY>/v3`；在项目之外使用 `--local` 时必须传它，且它只能与 `--local` 一起使用。
+
+`cf dev` 不接受 `--local` 与 `--persist-to`，这两个参数也不在 `cf dev --help` 中显示。Wrangler 项目要把状态目录传给开发服务器时，放在 `--` 之后，例如 `cf dev -- --persist-to=./local-state`；Vite 项目在 `vite.config.ts` 中配置本地持久化。
