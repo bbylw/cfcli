@@ -19,6 +19,10 @@ import Callout from "../../components/Callout.tsx";
 
 `cf` 支持 `@cloudflare/vite-plugin@^2.0.0` 与最新版的 Wrangler。Vite 插件 2.0 已稳定，且不依赖 Wrangler。
 
+`cf deploy` 也接受 `--durable-objects-code-update-mode`（`immediate` 或 `deferred`）与 `--durable-objects-code-update-max-delay`，控制 Durable Object 代码更新：前者立即重置活跃对象并应用新代码，后者等对象休眠或达到最大延迟后再更新。
+
+`cf deploy` 也接受 `--durable-objects-code-update-mode`（`immediate` 或 `deferred`）与 `--durable-objects-code-update-max-delay`，控制 Durable Object 代码更新；两者只在部署需要时使用，不影响本地运行。
+
 使用 Wrangler 打包器迁移的项目，以及自动配置接入的静态站点，会把静态资源目录等构建设置写进生成的 `wrangler.config.ts`。该文件仍是实验性的，可能变化。
 
 <Callout variant="warn" title="不会运行 package.json 脚本">
@@ -210,7 +214,7 @@ cf previews deploy --preview-name my-feature
 cf workers types
 ```
 
-它写入 `.cloudflare/types/index.d.ts`，包含 `Env` 绑定类型与 Workers 运行时类型。传 `--no-include-runtime` 可以省略运行时类型，传 `--mode` 可以为指定模式求值配置。`cf init` 创建的项目带有 `typecheck` 脚本，运行 `cf workers types && vp check --no-fmt --no-lint`。
+它写入 `.cloudflare/types/index.d.ts`，包含 `Env` 绑定类型与 Workers 运行时类型。传 `--no-include-runtime` 可以省略运行时类型，传 `--mode` 可以为指定模式求值配置。传 `--config path/to/cloudflare.config.ts` 可以指向明确的配置文件，传 `--output dist/env.d.ts` 可以把声明文件写到别处；不传时仍会找到最近的 `cloudflare.config.ts`，并在其旁边生成 `.cloudflare/types/index.d.ts`。`cf init` 创建的项目带有 `typecheck` 脚本，运行 `cf workers types && vp check --no-fmt --no-lint`。
 
 分析本地启动性能：
 
@@ -225,5 +229,7 @@ cf workers check
 `--local` 只对少数资源有效，主要是 KV 键、通过 `cf d1 raw` 的 D1 数据库、`cf d1 migrations list`、`cf d1 migrations apply` 以及 R2 对象。没有本地实现的命令，包括 `cf d1 query`，会返回 `This command has no local equivalent.`，而不会去调用 Cloudflare API。
 
 `cf` 会为每条命令启动一个短命的本地运行时，因此不需要先运行开发服务器。默认把数据放在最近的 `cloudflare.config.ts` 旁的 `.cloudflare/state/v3`，Cloudflare Vite 插件 2.0 使用同一目录，所以 `cf kv keys list --local` 能读到开发服务器写入的数据。用 `--persist-to <DIRECTORY>` 改为 `<DIRECTORY>/v3`；在项目之外使用 `--local` 时必须传它，且它只能与 `--local` 一起使用。
+
+`cf init` 创建的 starter 使用 Workers lint preset，`check` 脚本会在 Worker 返回响应前发现未处理的 Promise 等问题；starter 里的 Vite+ 版本为 1.10.0，Vitest 为 5.1.2。`cf init --from-worker my-worker` 也可把已发布 Worker 拉到新项目，并写出 `cloudflare.config.ts`（不运行 Wrangler、不改动远端 Worker；需要单个生效的 ES 模块版本，不支持 Python Worker、静态资源、Container 管理的 Durable Object 与 Node.js 兼容性 v1，密钥不会下载）。
 
 `cf dev` 不接受 `--local` 与 `--persist-to`，这两个参数也不在 `cf dev --help` 中显示。Wrangler 项目要把状态目录传给开发服务器时，放在 `--` 之后，例如 `cf dev -- --persist-to=./local-state`；Vite 项目在 `vite.config.ts` 中配置本地持久化。

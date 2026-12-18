@@ -1,0 +1,93 @@
+---
+title: "cf 1.2.0：部署与类型生成的新选项，API 命令面有几处变更"
+description: 汇总 cf 1.2.0 的变化：cf workers types 支持 --config 与 --output、cf init 可下载已发布 Worker、Durable Object 数据库可导出到时间戳、Agent 与非交互场景输出 JSON 错误，以及 API 模式修订带来的迁移。
+publishedAt: 2026-12-18
+author: 本站编辑部
+role: 社区整理
+minutes: 6
+---
+
+上游在 12 月 18 日发布了 `cf@1.2.0`。这是 1.1 之后的第一个功能版本：`cloudflare.config.ts` 与 Build Output 仍是 1.0 的稳定结构，新增的功能集中在类型生成、项目创建、Durable Object 数据库导出和错误输出上。
+
+## 为 Agent 生成结构化的错误
+
+失败时，cf 会在标准错误输出中追加一条机器可读的 JSON 记录。HTTP 状态码、API 错误码与补充说明都会包含在内。成功时的标准输出、输出格式与退出码都不变。
+
+解析失败时，只读标准错误的最后一行非空内容。之前的行可能包含纯文本警告、进度信息或子进程输出，不能当作 JSON 读取。
+
+在终端里被识别为 Agent 时，cf 不会请求缺失的必需参数，也不会生成删除确认，也不会在部署替换生效中的流量拆分时请求批准。非交互的工作流需要输入、但没有可用兜底时，cf 会明确失败，而不是等待终端输入；缺少密钥也不会让 CI 卡住。
+
+## `cf workers types` 支持指定配置与输出位置
+
+可以给 `cf workers types` 传配置文件与输出路径：
+
+```sh
+cf workers types --config path/to/cloudflare.config.ts --output dist/env.d.ts
+```
+
+不传时，行为不变：cf 找到最近的 `cloudflare.config.ts`，并在其旁边生成 `.cloudflare/types/index.d.ts`。
+
+## `cf init` 可下载已发布的 Worker
+
+```sh
+cf init --from-worker my-worker
+```
+
+cf 直接从 Cloudflare API 拉取 Worker 内容，写入 `cloudflare.config.ts`，不会运行 Wrangler，也不会改动远端 Worker。也可以指定一个空的目标目录：
+
+```sh
+cf init ./local-project --from-worker my-worker
+```
+
+下载要求目标有单个生效的 ES 模块版本。Python Worker、静态资源、由 Container 管理的 Durable Object 与 Node.js 兼容性 v1 都不支持。密钥不会被下载。
+
+`cf init` 新建的 starter 现在也会开启可观测性：日志、Issues 与 trace 默认开启，trace 采样率为 5%。可以在 `cloudflare.config.ts` 里调整。新项目生成的 `check` 脚本使用 Workers lint preset，能在 Worker 返回响应前发现未处理的 Promise 之类的问题。starter 里 Vite+ 从 1.4.0 升到 1.10.0，Vitest 从 5.0.5 升到 5.1.2；已有项目不受影响。
+
+## 导出 Durable Object 数据库到时间戳或书签
+
+`cf durable-objects export` 新增 `--bookmark` 与 `--timestamp`：下载对象在某个更早时点的数据库副本。时间戳可以是 Unix 秒，也可以是 RFC 3339 格式。
+
+```sh
+cf durable-objects export --worker my-worker --class ChatRoom --name lobby \
+  --timestamp 2026-12-07T08:00:00Z
+```
+
+输出中会包含导出状态的书签；归档里没有书签时，该字段是 `null`。不传这些参数时，导出行为不变：不会唤醒对象，结果仍是单个 SQLite 文件。
+
+## 错误修复
+
+- `cf deploy` 与 `cf workers versions create` 保持 Build Output 入口模块的路径。以前把 `server/index.js` 上传成 `index.js`，相对导入会从错误的目录解析。
+- 远端 API 的限速读取最多重试两次，总退避预算 10 秒。服务端延迟更长时会直接返回 429，不提前重试；会改动的请求绝不重放。需要自行控制重试预算的包装器可设 `CLOUDFLARE_API_RETRY=0`。
+- 需要特定布尔值的请求体要求调用方显式传入标志或 `--body`，不再自动填充。
+- `cf images create`、`cf pages deployments create` 等表单命令的 `--dry-run` 现在显示 API 真正使用的字段名，例如 `requireSignedURLs`、`commit_message`。请求本身不变。
+- `cf build`、`cf dev`、`cf deploy` 会沿父级查找已提升到 workspace 根目录的 Wrangler，不再只在项目自己的 `node_modules` 里找。
+- 支持兼容的 `anyOf` 请求体时，cf 会生成各字段标志；标志不能组成合法形状时，会按选项分组错误。超过十个选项时只显示十个错误最少的选项，并说明省略了几条。`--body` 仍可用。
+- 成功时也会打印 API 响应里的 `messages` 警告，写到标准错误，不改变标准输出的 JSON；`--quiet` 下仍然可见。
+- 部署或上传时遇到 Workers 错误 10037（HTTP 403），cf 只显示原始 API 错误，不再建议修改令牌权限；人类可读输出与 JSON 输出都一样。
+- 需要布尔值且不是字面量 `true`/`false` 的请求体会在缺 `--body` 时失败；预演里也会脱敏带 schema 标记的密钥。
+- 启动时会检查 Node.js 版本。低于 22.19.0 时直接报错并写明要求版本。cf 现支持 22.19.0 及其后续版本；`cf init` 新建项目要求 `^22.19.0 || ^24.11.0 || >=26.0.0`（这里是 cf 与 Vite+ 最低版本合并后的结果）。
+- `cf queues subscriptions create` 与 `edit` 里的数组字段（例如 `events`）现在会在 `cf schema` 输出中报告 `type: "array"` 及元素类型。只影响 schema 输出，不影响标志解析与请求发送。
+- 需要输入的提示会按取消行为统一处理，无法提供兜底时给出指导并失败；没有可用选项的选择会被拒绝。
+- Vectorize 的 insert 与 upsert 在从 `--file` 读取 NDJSON 时会尊重 `--unparsable-behavior`；Workers KV 上传文件或带元数据的表单值时，会保留 key 的过期选项。
+- 保留需要的空请求对象（例如 `ip: {}`），组装请求时不会保留为空的可选子对象。
+
+## 命令面跟随两次 API 模式修订
+
+本轮更新到 API 模式修订 `53f3f8467d4b2ee87fd90479a478735f4d287459` 与 `36ae16dc7425133a65d41b798858ccdee7e5426f`。以下变更需要更新脚本：
+
+- `cf mesh nodes configurations update` 已移除。使用 `cf mesh nodes configurations replace`；它调用同一接口，也接受 `--nat-mode`。
+- `cf tunnels list` 只列 Cloudflare Tunnels，不再接受 `--tun-types`。需要账号级全部列表或保留旧参数时，改用 `cf tunnels list-all`。
+- `cf zero-trust access infrastructure ssh-ca list` 改为 `cf zero-trust access infrastructure ssh-ca get`。返回单个 CA 对象，而不是列表；没有 CA 时要处理 404。用 `ssh-ca delete` 删除账号的 CA 时不再需要证书 ID。
+- `cf bot-management update` 不再接受 `--ai-bots-migration-opt-out`，API 已不支持该设置。
+- AI Gateway 提供者配置现在可用单个标志，或用 `--body` 传整段 JSON；`--secret` 用于写入新的 API 密钥。AWS Bedrock 用 `--provider-slug aws-bedrock` 配 `--aws-role-role-arn` 与 `--aws-role-sts-region`。
+
+另外，帮助输出会在 OpenAPI 标记为弃用的查询参数、请求头与 JSON 请求体字段旁边显示 `[deprecated]`，这些输入仍然可用。`cf auth login`、`logout`、`list`、`create`、`delete`、`activate`、`deactivate` 的帮助不再显示全局 `--profile`，传该参数仍会用用法错误拒绝；`cf auth whoami`、`cf auth scopes` 与 API 命令仍接受。
+
+生成的命令面仍以 `cf --help` 的实际输出为准。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [安装与登录](/docs/install)
+- [开发、构建与部署](/docs/vite)
+- [命令参考](/docs/commands)

@@ -30,7 +30,7 @@ import Callout from "../../components/Callout.tsx";
 
 | 命令 | 作用 |
 | --- | --- |
-| `cf init [dir]` | 创建 Workers 项目，或为已有项目接入配置 |
+| `cf init [dir]` | 创建 Workers 项目，或为已有项目接入配置；加 `--from-worker <NAME>` 可下载一个已发布 Worker 到新项目 |
 | `cf dev` | 启动开发服务器 |
 | `cf build` | 构建项目并校验 Build Output |
 | `cf deploy` | 构建、上传并部署 |
@@ -40,12 +40,14 @@ import Callout from "../../components/Callout.tsx";
 | `cf workers delete [worker]` | 删除 Worker；`--delete-containers` 连同其 Container 应用一起删除 |
 | `cf workers versions create` | 上传新版本但不部署 |
 | `cf workers triggers deploy` | 只应用路由、cron 与队列等触发器 |
-| `cf workers types` | 从配置生成 `.cloudflare/types/index.d.ts` |
+| `cf workers types` | 从配置生成 `.cloudflare/types/index.d.ts`；可用 `--config`（`-c`）指定配置文件，`--output`（`-o`）指定输出路径 |
 | `cf workers check` | 分析打包体积与启动耗时 |
 | `cf migrate` | 把 Wrangler 项目迁移到 cf：转换 Worker 设置、运行项目设置并改写构建设置 |
-| `cf durable-objects export` | 把 SQLite 后端的 Durable Object 数据库下载为单个 SQLite 文件，不会唤醒该对象；用 `--worker`、`--class`、`--name` 指定对象，也可用 `--namespace-id` 与 `--id` 替代 |
+| `cf durable-objects export` | 把 SQLite 后端的 Durable Object 数据库下载为单个 SQLite 文件，不会唤醒该对象；可用 `--bookmark` 或 `--timestamp` 导出更早时点的副本；可用 `--bookmark` 或 `--timestamp` 导出更早时点的副本；用 `--worker`、`--class`、`--name` 指定对象，也可用 `--namespace-id` 与 `--id` 替代；加 `--bookmark` 或 `--timestamp` 导出更早时点的副本 |
 
-`cf init` 的常用参数：`--package-manager`（`npm`、`pnpm`、`yarn`、`bun`）、`--no-install`。
+`cf init` 的常用参数：`--package-manager`（`npm`、`pnpm`、`yarn`、`bun`）、`--no-install`、`--from-worker <NAME>`。后者从 Cloudflare API 拉取 Worker 内容并写出 `cloudflare.config.ts`，不运行 Wrangler，也不改动远端 Worker；目标需要单个生效的 ES 模块版本，不支持 Python Worker、静态资源、Container 管理的 Durable Object 与 Node.js 兼容性 v1，密钥不会下载。
+
+`cf workers types` 默认在最近的 `cloudflare.config.ts` 旁生成 `.cloudflare/types/index.d.ts`。要换配置文件或输出位置，传 `--config path/to/cloudflare.config.ts` 与 `--output dist/env.d.ts`；不传时行为不变。
 
 `cf deploy` 常用参数：`--message`、`--tag`、`--secrets-file`、`--worker`、`--dispatch-namespace`、`--containers-rollout`、`--durable-objects-code-update-mode`、`--durable-objects-code-update-max-delay`、`--no-provision`、`--prebuilt`、`--force`。
 
@@ -112,9 +114,6 @@ cf containers ssh <ID> -- sh -c 'ls / | head'
 | `cf observability tail` | 实时流式查看可观测性事件，可加 `--worker`、`--zone`、`--all` 与 `--filters` |
 | `cf --version` | 显示版本 |
 
-<Callout variant="tip" title="另一个命令名">
-  安装包同时提供 `cf` 与 `cloudflare` 两个命令，运行的是同一个 CLI。当 `PATH` 中已有同名的 `cf` 时使用后者。
-</Callout>
 
 ## 与 Wrangler 的对应关系
 
@@ -133,5 +132,7 @@ cf containers ssh <ID> -- sh -c 'ls / | head'
 配置方面，`wrangler.toml` / `wrangler.jsonc` 中的 `vars` 对应 `bindings.text()`，`kv_namespaces` 对应 `bindings.kv()`，`d1_databases` 对应 `bindings.d1()`，`r2_buckets` 对应 `bindings.r2()`，`routes`、`triggers.crons` 与 `queues.consumers` 对应 `triggers.*`。
 
 <Callout variant="note">
-  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.1 已发布，配置格式与 Build Output 稳定；生成的 API 命令随上游固定的 Cloudflare API 模式更新。
+  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.1 与 1.2 均已发布，配置格式与 Build Output 仍稳定。
+  `cf` 1.2 发布后，API 命令面还跟随两次修订：`cf mesh nodes configurations update` 改用 `cf mesh nodes configurations replace`（并接受 `--nat-mode`）；`cf tunnels list` 不再接受 `--tun-types`，需要账号级全部列表时用 `cf tunnels list-all`；`cf zero-trust access infrastructure ssh-ca list` 改为 `ssh-ca get` 并返回单个 CA 对象；`cf bot-management update` 不再接受 `--ai-bots-migration-opt-out`。
+  生成的 API 命令随上游固定的 Cloudflare API 模式更新。
 </Callout>
