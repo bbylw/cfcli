@@ -1,0 +1,64 @@
+---
+title: "cf 1.3.0：选项可用 :file 读取文件，未传入的 API 输入不再自动使用默认值"
+description: 汇总 cf 1.3.0 的变化：选项值可用 :file 从文件读取，生成的 API 命令不再发送未传入的默认值，客户端渲染的 Angular CLI 应用可在 cf dev 与 cf build 中使用，旧命令名可保留为弃用别名。
+publishedAt: 2026-12-21
+author: 本站编辑部
+role: 社区整理
+minutes: 5
+---
+
+上游在 12 月 21 日发布了 `cf@1.3.0`。这个版本给命令行选项加了 `:file` 读取方式，改变了 API 命令对默认值的处理，并开始把重命名的旧命令保留为弃用别名。
+
+## 用 `:file` 从文件读取选项值
+
+命令行选项的值可以用 `:file` 从文件读取：在选项名后加上 `:file`，再传文件路径。例如，把 JSON 请求体放在文件里：
+
+```sh
+cf <command> --body:file request.json
+```
+
+`--body:file` 取代了内联的 JSON 请求体。本身接收路径的选项保持原有写法；字面值以 `@` 开头时也不受影响。
+
+## 未传入的 API 输入不再发送默认值
+
+生成的 API 命令只在 `--help` 中显示可选的默认值，不再把调用方省略的输入发给 API。这也包括没有过期时间的 Stream 直接上传。
+
+**行为变化：** 模式或 Forge 声明了默认值的必填输入，现在必须显式传入，否则命令会失败。依赖旧默认值的脚本需要补上参数：
+
+| 命令 | 需要传入的参数 |
+| --- | --- |
+| 受影响的 `cf ai-search` 命令 | `--namespace default`（`cf ai-search move` 用 `--source-namespace default`） |
+| `cf alerting policies create` | `--enabled true` |
+| `cf diagnostics endpoint-healthchecks create` | `--check-type icmp` |
+| `cf dns zone-transfers incoming create` | `--auto-refresh-seconds 86400` |
+| `cf magic-network-monitoring configs create` | `--default-sampling 1` |
+| `cf r2 temporary-credentials create` | `--ttl-seconds 900` |
+| `cf realtime kit meetings participants create` | `--preset-name group_call_host` |
+| `cf ssl keyless-certificates create` | `--port 24008` |
+| `cf waiting-rooms page preview` | `--custom-html ""` |
+
+如果脚本依赖 cf 发送某个可选默认值，而不是让 API 自己选择，也要显式传入该值。
+
+## 客户端渲染的 Angular CLI 应用
+
+`cf dev` 与 `cf build` 现在支持客户端渲染的 Angular CLI 应用。在新的 Angular CLI 应用里运行 `cf dev` 会启动 `ng serve`，不需要改动 `angular.json`。`cf build` 运行 `ng build`，并把浏览器产物按单页应用路由打包。服务端渲染的 Angular 应用继续使用 Wrangler。
+
+## 重命名的命令保留为弃用别名
+
+明确指向 CLI 的旧命令名在重命名后可以继续使用。这些弃用别名不会出现在 `cf cli search` 的结果里；运行时会在标准错误打印一条警告，命令的输出不变。
+
+## 错误修复
+
+- `cf init --from-worker` 使用受支持的 Worker 查找方式：下载前确认查到的 Worker 名称与请求一致，名称类似 Worker ID 时不会选到其他 Worker；列出自定义域名时不再使用旧的 environment 过滤。
+- 自动创建资源遇到名称冲突时，`cf deploy` 的错误会显示检查该资源的命令，以及重试前要设置的配置字段；有现成资源 ID 时也会一并给出。
+
+## 命令面跟随 API 模式修订
+
+本轮跟随 Cloudflare API 模式修订 `9ae39072b25456c9daa9def2396a57d3cfab8b20`。这一轮的更新日志没有列出具体的命令重命名；生成的命令仍以 `cf --help` 的实际输出为准。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [安装与登录](/docs/install)
+- [开发、构建与部署](/docs/vite)
+- [命令参考](/docs/commands)

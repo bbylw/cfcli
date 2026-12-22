@@ -19,9 +19,7 @@ import Callout from "../../components/Callout.tsx";
 
 `cf` 支持 `@cloudflare/vite-plugin@^2.0.0` 与最新版的 Wrangler。Vite 插件 2.0 已稳定，且不依赖 Wrangler。
 
-`cf deploy` 也接受 `--durable-objects-code-update-mode`（`immediate` 或 `deferred`）与 `--durable-objects-code-update-max-delay`，控制 Durable Object 代码更新：前者立即重置活跃对象并应用新代码，后者等对象休眠或达到最大延迟后再更新。
-
-`cf deploy` 也接受 `--durable-objects-code-update-mode`（`immediate` 或 `deferred`）与 `--durable-objects-code-update-max-delay`，控制 Durable Object 代码更新；两者只在部署需要时使用，不影响本地运行。
+客户端渲染的 Angular CLI 应用也可以使用 cf：在新的 Angular CLI 应用里运行 `cf dev` 会启动 `ng serve`，不需要改动 `angular.json`；`cf build` 运行 `ng build`，并把浏览器产物按单页应用路由打包。服务端渲染的 Angular 应用请继续使用 Wrangler。
 
 使用 Wrangler 打包器迁移的项目，以及自动配置接入的静态站点，会把静态资源目录等构建设置写进生成的 `wrangler.config.ts`。该文件仍是实验性的，可能变化。
 
@@ -91,6 +89,8 @@ cf deploy
 `cf deploy` 会构建项目、校验 Build Output、解析凭据与账号、上传新的 Worker Version 并部署。
 
 对于省略了资源标识符的绑定，`cf deploy` 可以自动创建缺失资源，但不会把创建出的标识符写回 `cloudflare.config.ts`。要让这类绑定直接失败，传 `--no-provision`。
+
+自动创建资源遇到名称冲突时，错误会显示检查该资源的命令，以及重试前要设置的配置字段；有现成资源 ID 时也会一并给出。
 
 `cf deploy` 接受的选项：
 
