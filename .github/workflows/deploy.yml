@@ -27,7 +27,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           # 固定到当前最新稳定版，保证本地、CI 与 lockfile 一致
-          bun-version: 1.4.5
+          bun-version: 1.5.0
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
