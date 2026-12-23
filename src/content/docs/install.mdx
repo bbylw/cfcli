@@ -157,6 +157,8 @@ cf auth activate work
 
 `cf auth activate` 会把 profile 绑定到当前目录及其子目录。要查看全部 profile，运行 `cf auth list`；要删除 profile，运行 `cf auth delete`。
 
+具名 profile 的 OAuth token 无法刷新时，错误会给出重新认证该 profile 的命令，例如 `cf auth create work`，而不是笼统地让你运行只作用于默认 profile 的 `cf auth login`。
+
 设置了 `CLOUDFLARE_API_TOKEN` 时，`cf auth create`、`activate`、`deactivate` 与 `delete` 都不会运行，因为 token 的优先级高于任何 profile。
 
 ## 为自动化场景认证

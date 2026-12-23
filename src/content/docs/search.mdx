@@ -52,6 +52,8 @@ cf d1 create --name my-database --dry-run
 
 `--dry-run` 把请求以 JSON 打印而不发送，不需要凭据。确认无误后去掉该参数正式运行。
 
+预演输出与真实命令发出的请求一致：命令总会补上的字段会出现在输出里，查询值按实际发送的形式展示，`CLOUDFLARE_API_BASE_URL` 与 `CLOUDFLARE_ZONE_ID` 也照常生效。上传的文件显示为路径与字节数，例如 `"<pics/photo.png (48213 bytes)>"`，不会被误当成按原文发送的文本；真实命令会失败的情况（例如上传文件读不到、没有指定 zone）预演也会失败。
+
 ## 自动注入的提示
 
 `cf` 的根级与分组 `--help` 输出开头会提醒Agent先使用 `cf cli search`。当Agent第一次运行 `--help` 时就会看到这条提示，因此通常无需额外配置。

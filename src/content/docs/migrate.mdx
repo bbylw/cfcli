@@ -9,14 +9,14 @@ featured: true
 
 import Callout from "../../components/Callout.tsx";
 
-`cf migrate` 把 Wrangler 项目迁移到 `cf`：读取 Wrangler 配置文件，把 Worker 设置写入 `cloudflare.config.ts`，运行项目设置补齐工具与依赖，再为设置选定的打包器转换构建设置。它处理大部分转换，然后列出需要你手工完成的条目。
+`cf migrate` 把 Wrangler 项目迁移到 `cf`：读取 Wrangler 配置文件，把 Worker 设置写入 `cloudflare.config.ts`，运行项目设置补齐工具与依赖，再为设置选定的打包器转换构建设置。项目设置阶段也会一并迁移 Wrangler 配置，并把指向构建产物的 `main` 换成框架入口。它处理大部分转换，然后列出需要你手工完成的条目。
 
 `cf dev`、`cf build` 与 `cf deploy` 遇到 Wrangler 项目时也会提供同样的迁移；`cf init` 在已有 Wrangler 配置的项目里会先询问是否迁移。
 
 ## 开始之前
 
 - 安装 `cf` 并满足其[环境要求](/docs/install)。
-- **提交或暂存所有改动**，包括未跟踪文件。只要 `git status` 显示仓库中有任何改动，`cf migrate` 就不会写入文件。被 `.gitignore` 排除的文件不计入。
+- **先提交或暂存改动**。1.4 起工作区有未提交改动也能运行，`cf migrate` 不再因此停下；先提交只是便于迁移后用 `git diff` 逐项复查，被 `.gitignore` 排除的文件不计入。
 - 迁移会运行项目设置并安装项目需要的工具，因此要能访问包管理器与网络。
 - 在只有 Wrangler 配置、没有 `cloudflare.config.ts` 的项目里，`cf dev`、`cf build` 与 `cf deploy` 会先提供迁移；迁移被拒绝或无法询问时它们会停下，而不是回退到默认配置。
 
@@ -54,6 +54,8 @@ Follow-up work:
 迁移分几步完成：先识别项目并把 Worker 设置写入 `cloudflare.config.ts`，再运行项目设置，最后按设置选定的打包器迁移构建设置。
 
 - 项目设置会为已有项目补齐缺失的 `package.json` 或 `tsconfig.json`，保留已有脚本与编译选项，并安装需要的工具。
+- 项目设置同时迁移 Wrangler 配置：框架的入口点会替换掉指向构建产物的 `main`，例如 Nitro 的 `.output/server/index.mjs`，因为迁移后 `cf` 不再产出那个文件。
+- 设置过程中的提问可以用 `--force` 跳过，直接采用探测到的设置；没有终端时本来就不会询问。
 - 打包器由项目设置决定，或沿用探测到的那个：声明了 `@cloudflare/vite-plugin` 的项目使用 Vite，构建设置写入 `vite.config.ts`；其他项目使用项目中安装的 Wrangler，构建设置写入迁移生成的 `wrangler.config.ts`。
 - 不再有 `--bundler` 与 `--no-install`：迁移总是安装项目需要的内容，也不会安装或创建项目设置不需要的工具。
 
@@ -75,7 +77,7 @@ cf migrate --wrangler-config packages/api/wrangler.jsonc
 | --- | --- |
 | `--wrangler-config <文件>` | Wrangler 配置文件的路径，默认为当前目录中唯一的那一个 |
 | `--dry-run` | 列出将要改动的文件而不写入 |
-| `--force` | 即使 Git 工作区不干净也运行，但不会绕过其他检查 |
+| `--force` | 跳过项目设置中的提问，直接使用探测到的设置（无终端时本就不询问），不会绕过其他检查 |
 
 ## 检查改动
 

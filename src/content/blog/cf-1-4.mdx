@@ -1,0 +1,47 @@
+---
+title: "cf 1.4.0：预演输出与真实请求一致，迁移在项目设置阶段一并处理 Wrangler 配置"
+description: 汇总 cf 1.4.0 的变化：--dry-run 展示命令真正发送的请求，上传文件显示路径与大小，真实命令会失败时预演也会失败；cf migrate 在项目设置阶段迁移 Wrangler 配置，--force 跳过设置提问。
+publishedAt: 2026-12-24
+author: 本站编辑部
+role: 社区整理
+minutes: 4
+---
+
+上游在 12 月 23 日发布了 `cf@1.4.0`。这个版本把 `--dry-run` 的预演输出对齐到真实请求，并让 `cf migrate` 在项目设置阶段一并迁移 Wrangler 配置，同时给设置提问加了跳过方式。
+
+## 预演就是真实请求
+
+生成的 API 命令加 `--dry-run` 时，输出现在与不加参数时真正发出的请求一致：
+
+- 命令总会补上的字段会出现在预演里，不再只是你传入的部分。例如 `cf kv keys put --body hello --dry-run` 会把 `hello` 显示在 `value` 字段，而不是一个 `body` 字段。
+- 查询值按实际发送的形式展示，`CLOUDFLARE_API_BASE_URL` 与 `CLOUDFLARE_ZONE_ID` 照常生效。
+- 上传的文件显示为路径与大小，例如 `"<pics/photo.png (48213 bytes)>"`，不会被误认为按原文发送的文本。
+- 真实命令会失败的情况，预演也会失败，例如上传文件读不到、没有指定 zone。
+
+预演仍然不需要凭据，适合放在 `cf schema` 之后、正式运行之前。
+
+## 迁移：项目设置阶段处理 Wrangler 配置
+
+`cf migrate` 现在把 Wrangler 配置的迁移放进项目设置阶段，并且不再因为 Git 工作区有未提交改动而停下。
+
+框架的入口点会替换掉指向构建产物的 `main`，例如 Nitro 的 `.output/server/index.mjs`，因为迁移之后 `cf` 不再产出那个文件。
+
+## 用 --force 跳过设置提问
+
+`cf migrate --force` 会跳过项目设置中的提问，直接采用探测到的设置，与其他 `cf` 命令里 `--force` 跳过确认的行为一致。没有终端时，项目设置本来就不会询问。
+
+## 具名 profile 的重新认证提示
+
+具名 profile 的 OAuth token 无法刷新时，错误会指出重新认证该 profile 的命令，例如 `cf auth create work`。此前所有情况都提示 `cf auth login`，而它只作用于 `default` profile。
+
+## 依赖与命令面
+
+- 来自 Workers SDK 仓库的依赖更新：`@cloudflare/autoconfig` 从 `0.22.0` 升到 `0.23.0`，`@cloudflare/deploy-helpers` 从 `0.37.1` 升到 `0.38.1`。
+- 生成的命令面跟随三次 Cloudflare API 模式修订：`194ec6f3…`、`241f92d3…`、`2a4b5bfc…`。这一轮更新日志没有列出具体的命令重命名，生成的命令仍以 `cf --help` 的实际输出为准。
+
+## 参考
+
+- [cloudflare/cf 更新日志](https://github.com/cloudflare/cf/blob/main/packages/cli/CHANGELOG.md)
+- [用搜索发现命令](/docs/search)
+- [从 Wrangler 迁移](/docs/migrate)
+- [命令参考](/docs/commands)

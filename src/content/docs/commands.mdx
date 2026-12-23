@@ -119,7 +119,7 @@ cf containers ssh <ID> -- sh -c 'ls / | head'
 | `cf docs search "<问题>"` | 搜索 Cloudflare 官方文档，返回最多五条带标题、说明与链接的结果 |
 | `cf schema <command>` | 显示命令发送的 API 请求结构 |
 | `cf <command> --help` | 显示命令自身的用法 |
-| `--dry-run` | 打印请求而不发送，不需要凭据 |
+| `--dry-run` | 打印将要发送的请求而不发送，输出与真实请求一致，不需要凭据 |
 
 驱动Agent的典型顺序是：`cf cli search` → `cf schema` → `--dry-run` → 正式运行。
 
@@ -152,8 +152,9 @@ cf containers ssh <ID> -- sh -c 'ls / | head'
 配置方面，`wrangler.toml` / `wrangler.jsonc` 中的 `vars` 对应 `bindings.text()`，`kv_namespaces` 对应 `bindings.kv()`，`d1_databases` 对应 `bindings.d1()`，`r2_buckets` 对应 `bindings.r2()`，`routes`、`triggers.crons` 与 `queues.consumers` 对应 `triggers.*`。
 
 <Callout variant="note">
-  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.1、1.2 与 1.3 均已发布，配置格式与 Build Output 仍稳定。
+  命令名称与参数以 `cf --help` 的实际输出为准。`cf` 1.1、1.2、1.3 与 1.4 均已发布，配置格式与 Build Output 仍稳定。
   `cf` 1.2 发布后，API 命令面还跟随两次修订：`cf mesh nodes configurations update` 改用 `cf mesh nodes configurations replace`（并接受 `--nat-mode`）；`cf tunnels list` 不再接受 `--tun-types`，需要账号级全部列表时用 `cf tunnels list-all`；`cf zero-trust access infrastructure ssh-ca list` 改为 `ssh-ca get` 并返回单个 CA 对象；`cf bot-management update` 不再接受 `--ai-bots-migration-opt-out`。
   `cf` 1.3 起，未传入的 API 输入不再自动套用默认值，声明了默认值的必填输入必须显式传入；`cf dev` 与 `cf build` 也开始支持客户端渲染的 Angular CLI 应用。
+  `cf` 1.4 起，`--dry-run` 的输出与真实请求一致：命令总会补上的字段会出现，上传文件显示为路径与字节数，`CLOUDFLARE_API_BASE_URL` 与 `CLOUDFLARE_ZONE_ID` 同样生效，真实命令会失败的情况预演也会失败；`cf migrate` 在项目设置阶段一并迁移 Wrangler 配置，`--force` 用于跳过设置提问。
   生成的 API 命令随上游固定的 Cloudflare API 模式更新。
 </Callout>

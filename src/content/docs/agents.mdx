@@ -171,7 +171,7 @@ done
 
 ## 安全地运行命令
 
-- **预演变更。** 加上 `--dry-run` 会把请求以 JSON 打印而不发送。预演不需要凭据。
+- **预演变更。** 加上 `--dry-run` 会把将要发送的请求以 JSON 打印而不发送。预演不需要凭据，输出与真实请求一致：命令总会补的字段会出现，上传文件显示为路径与字节数，`CLOUDFLARE_API_BASE_URL` 与 `CLOUDFLARE_ZONE_ID` 同样生效，真实命令会失败时预演也会失败。
 - **察觉被中止的删除。** 在非交互式会话中，不带 `--force` 的破坏性命令会打印 `Aborted.`、不做修改，并以状态码 `1` 退出。
 - **审查 `--force`。** 在某些命令上 `--force` 同时也是 API 参数。例如 `cf workers delete --force` 会连同其他 Worker 仍在引用的 Worker 一起删除。
 - **在支持时使用本地数据。** `--local` 只对少数本地开发支持的资源有效，主要是 KV 键、通过 `cf d1 raw` 的 D1 数据库、`cf d1 migrations list`、`cf d1 migrations apply` 以及 R2 对象。没有本地实现的命令，包括 `cf d1 query`，会直接返回错误。
